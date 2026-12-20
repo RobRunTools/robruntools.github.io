@@ -6,11 +6,12 @@ Calculators, an unlock tree and quick answers for ROB RUN. Fan-made, not affilia
 
 | Page | What it does | Data |
 |---|---|---|
-| [Home](https://robruntools.github.io/) | Live wipe clock for your server (set from Server lifetime, the Federal raid in countdown, or the daily opening it joined), next fresh EU and East US servers, your cut and cash pile | Kefir's Nov 4 schedule: EU 5 PM UTC, East US 8 PM New York time, wipe 7 days after opening |
+| [Home](https://robruntools.github.io/) | Live wipe clock for your server (set from Server lifetime, the Federal raid in countdown, or the daily opening it joined), next fresh EU and East US servers, your cut and cash pile, and an estimate of the jail time your stuff turns into at the raid | Kefir's Nov 4 schedule: EU 5 PM UTC, East US 8 PM New York time, wipe 7 days after opening. Sentence: community estimate of about 1 year per $500,000, 40% for property, 40-year cap per server since Dec 4 |
 | [Split calculator](https://robruntools.github.io/split/) | Splits each run, tracks your cut, averages, best run, cash per hour, session length and past wipes. Stamps milestones and offers to file old runs when your server wipes | Saved in your browser |
-| [Unlock tree](https://robruntools.github.io/upgrades/) | Larry's Shipments laid out like the game, with plan totals | [robrungame.com planner](https://robrungame.com/planner/) (171 unlocks; Smoke Grenade removed Nov 17), rechecked Nov 22, 2026 |
-| [Price check](https://robruntools.github.io/items/) | Fence prices for 373 items, haul builder, logs a haul as a run | [ROB RUN Wiki open data](https://robrunwiki.com/en/data/), game version 0.7.0 |
-| [FAQ](https://robruntools.github.io/faq/) | Wipes, cash, dying, selling, unlocks, cops, patch log | Kefir's Steam and Discord posts, checked Nov 22, 2026 |
+| [Unlock tree](https://robruntools.github.io/upgrades/) | Larry's Shipments laid out like the game, with plan totals | [robrungame.com planner](https://robrungame.com/planner/) (173 unlocks: Smoke Grenade removed Nov 17, Barbed Wire added Dec 18), rechecked Dec 20, 2026 |
+| [Price check](https://robruntools.github.io/items/) | Fence prices for 395 items, haul builder, logs a haul as a run, marks anything a collection set needs | [ROB RUN Wiki open data](https://robrunwiki.com/en/data/), game version 0.7.0, with game-client names from [robrun.info](https://robrun.info/en/items/) and Dec 18 additions (each item lists its source) |
+| [Collection tables](https://robruntools.github.io/collections/) | All 34 sets, the 108 items to keep, crate payouts, a tracker for the sets your table is showing, copy for Discord | Set recipes by item ID from [robrun.info](https://robrun.info/en/guides/collections/), cross-checked with Timesaver, outputlag and robrunstatus.com, Dec 20, 2026 |
+| [FAQ](https://robruntools.github.io/faq/) | Wipes, cash, dying, selling, unlocks, cops, patch log | Kefir's Steam and Discord posts, checked Dec 20, 2026 |
 
 Plain HTML, CSS and JavaScript with no build step.
 
@@ -39,4 +40,8 @@ Plain HTML, CSS and JavaScript with no build step.
 { "name": "Gold Bar", "category": "Valuables", "rarity": "Legendary", "min": 52000, "max": 78000, "id": "gold_bar_1" }
 ```
 
-Saved in the browser (same site, so the pages share them): `robrun-split-v1` (runs and goal), `robrun-unlocks-v2` (plan and owned), `robrun-haul-v1` (haul), `robrun-wipe-v1` (wipe clock: `{at, how, region}`; after the raid it asks you to set it for your new server).
+`data/collections.json`: `tiers` (crate and payout per tab), `sets` (each with item ids and quantities) and `items` (game name, rarity, fence price, whether a shop sells it).
+
+A note on names: ROB RUN Wiki's English names differ from the game's for a few item IDs (for example `alcohol_4` is the Happy Forester Bottle in game and Krystal Light Bottle on the wiki). The site uses the game's names and keeps the wiki name as `aka`, so search finds either.
+
+Saved in the browser (same site, so the pages share them): `robrun-split-v1` (runs and goal), `robrun-collect-v1` (collection ticks and pinned sets), `robrun-sentence-v1` (sentence estimate inputs), `robrun-unlocks-v2` (plan and owned), `robrun-haul-v1` (haul), `robrun-wipe-v1` (wipe clock: `{at, how, region}`; after the raid it asks you to set it for your new server).

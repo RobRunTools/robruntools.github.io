@@ -8,15 +8,15 @@
 <meta property="og:title" content="ROB RUN Tools">
 <meta property="og:description" content="Split the take with your crew, plan your unlocks and check what the fence pays.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="assets/favicon-32.png?v=2c8b6ae2" sizes="32x32" type="image/png">
-<link rel="icon" href="assets/logo-192.png?v=2c8b6ae2" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2c8b6ae2">
+<link rel="icon" href="assets/favicon-32.png?v=a62eb7ba" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-192.png?v=a62eb7ba" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=a62eb7ba">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=2c8b6ae2">
-<script src="assets/site.js?v=2c8b6ae2"></script>
+<link rel="stylesheet" href="assets/site.css?v=a62eb7ba">
+<script src="assets/site.js?v=a62eb7ba"></script>
 <style>
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 40px; padding: 8px 0 4px; }
 .hero-text { display: grid; gap: 18px; }
@@ -48,6 +48,24 @@
 .wallet .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .wallet.empty .cash { font-size: clamp(44px, 7vw, 78px); }
 
+/* Sentence estimate */
+.sentence { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); overflow: hidden; }
+.sen-in { display: grid; gap: 18px; padding: 24px 26px; align-content: start; }
+.sen-sub { margin: 8px 0 0; color: var(--smoke); max-width: 58ch; }
+.sen-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.sen-fields .linkish, .sen-fields .hint { justify-self: start; font-size: 13.5px; }
+.sen-out { display: grid; gap: 10px; align-content: start; padding: 24px 26px; border-left: 1px solid var(--rope); background: rgba(8, 16, 22, 0.22); }
+.sen-out .label { font-size: 15px; }
+.sen-years { display: flex; align-items: baseline; gap: 10px; }
+.sen-years b { display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 8vw, 96px); line-height: 0.86; font-variant-numeric: tabular-nums; }
+.sen-years span { color: var(--smoke); font-size: 16px; }
+.sen-bar { height: 10px; border-radius: 99px; background: var(--pier-3); overflow: hidden; }
+.sen-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--sodium); transition: width 600ms var(--ease), background-color 300ms ease; }
+.sentence.maxed .sen-bar i { background: var(--cash); }
+.sentence.maxed .sen-years b { color: var(--cash); }
+.sen-msg { margin: 2px 0 0; font-weight: 500; }
+.sen-note { margin: 0; color: var(--smoke); font-size: 13.5px; }
+
 /* Tool rows */
 .tools { display: grid; overflow: hidden; }
 .tool {
@@ -76,6 +94,10 @@
   .wallet { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .wallet .acts { margin-top: 16px; }
   .tool { padding: 20px; gap: 8px 14px; }
+  .sentence { grid-template-columns: minmax(0, 1fr); }
+  .sen-in, .sen-out { padding: 20px; }
+  .sen-out { border-left: 0; border-top: 1px solid var(--rope); }
+  .sen-fields { grid-template-columns: minmax(0, 1fr); }
   .tool-name { font-size: 32px; }
   .tool .go { width: 40px; height: 40px; }
 }
@@ -84,12 +106,13 @@
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="./" aria-label="ROB RUN Tools home"><img class="brand-mark" src="assets/logo-96.png?v=2c8b6ae2" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="./" aria-label="ROB RUN Tools home"><img class="brand-mark" src="assets/logo-96.png?v=a62eb7ba" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="./" class="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
       <a href="upgrades/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></svg><span>Unlocks</span></a>
       <a href="items/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5h8.1l8.9 8.9-8 8z"/><circle cx="8.2" cy="9.2" r="1.6"/></svg><span>Prices</span></a>
+      <a href="collections/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5l-8.5-4.3z"/><path d="M3.5 7.8 12 12l8.5-4.2M12 12v8.5M7.8 5.6l8.4 4.3"/></svg><span class="lbl-l">Collections</span><span class="lbl-s">Collect</span></a>
       <a href="faq/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6"/><path d="M12 17.1v.2"/></svg><span>FAQ</span></a>
     </nav>
   </div>
@@ -101,7 +124,7 @@
       <h1>ROB RUN <span>Tools</span></h1>
       <p class="sub">Split the take with your crew, plan what to unlock next, and check what the fence pays before you sell.</p>
     </div>
-    <img class="hero-logo" src="assets/logo.png?v=2c8b6ae2" width="250" height="250" alt="ROB RUN Tools logo: a masked runner carrying a wrench">
+    <img class="hero-logo" src="assets/logo.png?v=a62eb7ba" width="250" height="250" alt="ROB RUN Tools logo: a masked runner carrying a wrench">
   </header>
 
   <section class="panel clock" id="clock" aria-label="Wipe clock"></section>
@@ -117,6 +140,28 @@
     <div class="meter" id="meter" hidden><i id="meterFill"></i></div>
   </section>
 
+  <section class="panel sentence" id="sentence" aria-labelledby="h-sentence">
+    <div class="sen-in">
+      <div class="sen-head">
+        <h2 class="panel-title" id="h-sentence">What the raid turns into</h2>
+        <p class="sen-sub">At the Federal Raid, what you own on the server becomes jail time, and jail time is the only thing that carries over. Put in roughly what you'll have and see the sentence.</p>
+      </div>
+      <div class="sen-fields">
+        <div class="field"><label for="senCash">Cash and bank</label><input type="text" inputmode="decimal" id="senCash" placeholder="e.g. 2.5m" autocomplete="off"><button type="button" class="linkish" id="useCut" hidden></button></div>
+        <div class="field"><label for="senLoot">Loot and cargo you're holding</label><input type="text" inputmode="decimal" id="senLoot" placeholder="What the fence would pay" autocomplete="off"><button type="button" class="linkish" id="useHaul" hidden></button></div>
+        <div class="field"><label for="senUnl">Unlocks researched</label><input type="text" inputmode="decimal" id="senUnl" placeholder="e.g. 800k" autocomplete="off"><button type="button" class="linkish" id="useUnl" hidden></button></div>
+        <div class="field"><label for="senProp">Cars, base and land</label><input type="text" inputmode="decimal" id="senProp" placeholder="What you paid" autocomplete="off"><span class="hint">Only 40% of this counts.</span></div>
+      </div>
+    </div>
+    <div class="sen-out" aria-live="polite">
+      <span class="label">Estimated sentence</span>
+      <div class="sen-years"><b id="senYears">0</b><span>of 40 years</span></div>
+      <div class="sen-bar" aria-hidden="true"><i id="senBar"></i></div>
+      <p class="sen-msg" id="senMsg">Fill in what you have and this works it out.</p>
+      <p class="sen-note">Community estimate: about 1 year per $500,000 counted, capped at 40 years per server (since Dec 4) and 40 a day. Paying off Lenny's debt the first time adds 10 years on top.</p>
+    </div>
+  </section>
+
   <section class="panel tools" aria-label="Tools">
     <a class="tool" href="split/">
       <div>
@@ -130,15 +175,23 @@
       <div>
         <div class="tool-name">Unlock tree</div>
         <p class="tool-desc">Larry's Shipments laid out like the game. Pick what you want and it adds up every unlock on the way plus the Black Market price.</p>
-        <span class="tag tool-live" id="liveTree">171 shipments</span>
+        <span class="tag tool-live" id="liveTree">173 shipments</span>
       </div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="tool" href="items/">
       <div>
         <div class="tool-name">Price check</div>
-        <p class="tool-desc">Search what the fence pays for 373 items, add up your haul and split it. One tap logs the haul as a run.</p>
-        <span class="tag tool-live" id="liveHaul">373 items</span>
+        <p class="tool-desc">Search what the fence pays for 395 items, add up your haul and split it. Anything a collection set needs is marked so you don't sell it.</p>
+        <span class="tag tool-live" id="liveHaul">395 items</span>
+      </div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="tool" href="collections/">
+      <div>
+        <div class="tool-name">Collection tables</div>
+        <p class="tool-desc">All 34 sets and the 108 items to keep instead of selling. Pin the sets your table is showing and tick items off as you find them.</p>
+        <span class="tag tool-live" id="liveCollect">34 sets, 108 items</span>
       </div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
@@ -146,7 +199,7 @@
       <div>
         <div class="tool-name">FAQ</div>
         <p class="tool-desc">Wipes, keeping your cash, what you lose when you die, where to sell, cops, and what each patch changed.</p>
-        <span class="tag tool-live">Checked November 22</span>
+        <span class="tag tool-live">Checked December 20</span>
       </div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
@@ -156,7 +209,7 @@
 <footer class="foot">
   <div class="foot-in">
     <p>Your runs, haul and plan are saved on this device only.</p>
-    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked November 22, 2026. <a href="faq/#sources">Sources</a></p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked December 20, 2026. <a href="faq/#sources">Sources</a></p>
   </div>
 </footer>
 
@@ -207,12 +260,71 @@
     if (count) { $("liveHaul").textContent = "Haul in progress: " + count + (count === 1 ? " item" : " items"); $("liveHaul").className = "tag tool-live accent"; }
   }
 
-  // What you're saving for in the unlock tree
+  // Collection table progress
+  var cl = read("robrun-collect-v1");
+  if (cl) {
+    var ticked = cl.have ? Object.keys(cl.have).filter(function (k) { return cl.have[k] > 0; }).length : 0;
+    var pins = cl.pin ? Object.keys(cl.pin).length : 0;
+    if (ticked || pins) {
+      $("liveCollect").textContent = (pins ? pins + (pins === 1 ? " set" : " sets") + " on your table" : "") + (pins && ticked ? ", " : "") + (ticked ? ticked + " items ticked" : "");
+      $("liveCollect").className = "tag tool-live accent";
+    }
+  }
+
+  // Sentence estimate: about a year per $500,000 counted, capped at 40 per server
+  var SKEY = "robrun-sentence-v1", sen = read(SKEY) || {};
+  function parseAmt(v) {
+    v = String(v || "").trim().toLowerCase().replace(/[$,\s]/g, "");
+    var m = v.match(/^(\d*\.?\d+)(k|m|b)?$/);
+    if (!m) return 0;
+    return Math.round(parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2]] || 1));
+  }
+  var senIds = { cash: "senCash", loot: "senLoot", unl: "senUnl", prop: "senProp" };
+  Object.keys(senIds).forEach(function (k) { if (typeof sen[k] === "string") $(senIds[k]).value = sen[k]; });
+  var lastYears = null;
+  function senCalc() {
+    var v = {};
+    Object.keys(senIds).forEach(function (k) { v[k] = parseAmt($(senIds[k]).value); sen[k] = $(senIds[k]).value.trim(); });
+    try { localStorage.setItem(SKEY, JSON.stringify(sen)); } catch (e) { /* ignore */ }
+    var counted = v.cash + v.loot + v.unl + v.prop * 0.4;
+    var raw = Math.floor(counted / 500000), years = Math.min(40, raw);
+    $("senYears").textContent = String(years);
+    if (lastYears !== null && years !== lastYears && window.RR) RR.tick($("senYears"));
+    lastYears = years;
+    $("senBar").style.width = (years / 40 * 100) + "%";
+    $("sentence").classList.toggle("maxed", years >= 40);
+    var msg;
+    if (!counted) msg = "Fill in what you have and this works it out.";
+    else if (raw >= 40) msg = "That's the 40-year cap for one server. About " + money(counted - 20000000) + " of it won't count, so spend it on what helps you now.";
+    else msg = money(500000 - counted % 500000) + " more gets you year " + (years + 1) + "." + (v.prop ? " Cars and base pieces only count at 40%, so cash or unlocks go further." : "");
+    $("senMsg").textContent = msg;
+  }
+  Object.keys(senIds).forEach(function (k) { $(senIds[k]).addEventListener("input", senCalc); });
+  function offer(btnId, field, amount, label) {
+    if (!(amount > 0)) return;
+    var b = $(btnId);
+    b.hidden = false;
+    b.textContent = label + " (" + money(amount) + ")";
+    b.onclick = function () { $(field).value = String(Math.round(amount)); senCalc(); if (window.RR) RR.flash($(field)); };
+  }
+  offer("useCut", "senCash", myCut, "Use my logged cut");
+  if (h && h.items && Object.keys(h.items).length) {
+    fetch("data/items.json").then(function (r) { return r.json(); }).then(function (d) {
+      var by = {}, tot = 0; d.items.forEach(function (it) { by[it.id] = it; });
+      Object.keys(h.items).forEach(function (id) { if (by[id]) tot += by[id].min * (Number(h.items[id]) || 0); });
+      offer("useHaul", "senLoot", tot, "Use my haul");
+    }).catch(function () { /* skip */ });
+  }
+  senCalc();
+
+  // What you're saving for in the unlock tree, and what you've unlocked so far
   var u = read("robrun-unlocks-v2");
-  if (u && Array.isArray(u.plan) && u.plan.length) {
+  if (u && ((Array.isArray(u.plan) && u.plan.length) || (Array.isArray(u.owned) && u.owned.length))) {
     fetch("data/shipments.json").then(function (r) { return r.json(); }).then(function (d) {
       var by = {}; d.items.forEach(function (it) { by[it.id] = it; });
-      var owned = {}; (u.owned || []).forEach(function (id) { owned[id] = 1; });
+      var owned = {}, research = 0; (u.owned || []).forEach(function (id) { owned[id] = 1; if (by[id]) research += by[id].unlock || 0; });
+      offer("useUnl", "senUnl", research, "Use what I've marked owned");
+      if (!Array.isArray(u.plan)) return;
       var need = {}, unlock = 0, buy = 0, names = [];
       u.plan.forEach(function (id) {
         var it = by[id]; if (!it) return;

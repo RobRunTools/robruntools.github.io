@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collection tables – ROB RUN Tools</title>
+<meta name="description" content="Every ROB RUN Collection Table set: the 108 items to keep instead of selling, what each crate pays, and a tracker for the sets your table is showing.">
+<meta property="og:title" content="ROB RUN collection tables">
+<meta property="og:description" content="All 34 sets, the 108 items to keep, crate payouts and a tracker.">
+<meta name="theme-color" content="#12212c">
+<link rel="icon" href="../assets/favicon-32.png?v=a62eb7ba" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=a62eb7ba" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=a62eb7ba">
+<meta property="og:image" content="https://robruntools.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=a62eb7ba">
+<script src="../assets/site.js?v=a62eb7ba"></script>
+<style>
+/* ---------- Collections ---------- */
+.dot { display: inline-block; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--rc, var(--r-common)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc, var(--r-common)) 18%, transparent); }
+
+/* Have toggle: a tick box for single items, a small counter for stacks */
+.have { display: inline-flex; align-items: center; gap: 6px; }
+.tick {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
+  border: 1.5px solid var(--rope); border-radius: 8px; background: var(--pier-2); color: transparent; cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease);
+}
+.tick svg { width: 17px; height: 17px; }
+.tick:hover { border-color: var(--smoke); }
+.tick[aria-pressed="true"] { background: var(--cash); border-color: var(--cash); color: #0f2a1d; }
+.tick[aria-pressed="true"] svg { animation: tick-in 260ms var(--ease); }
+@keyframes tick-in { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } }
+.count { display: inline-flex; align-items: center; height: 30px; border: 1.5px solid var(--rope); border-radius: 8px; background: var(--pier-2); }
+.count button { width: 28px; height: 100%; border: 0; background: transparent; color: var(--receipt); font-size: 17px; line-height: 1; cursor: pointer; border-radius: 7px; }
+.count button:hover { color: var(--sodium); background: var(--pier-3); }
+.count button:disabled { opacity: 0.3; cursor: default; background: transparent; color: var(--receipt); }
+.count output { min-width: 44px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--smoke); }
+.count output b { color: var(--receipt); font-weight: 700; }
+.count.full { border-color: var(--cash); }
+.count.full output b { color: var(--cash); }
+
+/* Your table */
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.slot { position: relative; display: grid; gap: 12px; align-content: start; padding: 18px 18px 20px; border-left: 1px solid var(--rope); min-width: 0; }
+.slot .stamp { top: 52%; font-size: 26px; }
+.slot:first-child { border-left: 0; }
+.slot-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.slot-name { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1; }
+.slot-pay { font-weight: 600; color: var(--cash); font-variant-numeric: tabular-nums; }
+.slot select { height: 40px; font-size: 14.5px; }
+.slot-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.slot-items li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; font-size: 14.5px; line-height: 1.25; }
+.slot-items li.done .nm { color: var(--smoke); text-decoration: line-through; text-decoration-color: rgba(147, 168, 180, 0.5); }
+.slot-empty { margin: 0; color: var(--smoke); font-size: 14px; }
+.slot-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--smoke); }
+.slot-foot b { color: var(--receipt); }
+.slot.ready .slot-foot b { color: var(--cash); }
+.bar { height: 6px; border-radius: 99px; background: var(--pier-3); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--sodium); transition: width 500ms var(--ease), background-color 300ms ease; }
+.ready .bar i, .card.ready .bar i { background: var(--cash); }
+.slot-lock { font-size: 13.5px; color: var(--smoke); }
+.slot-lock a { color: var(--smoke); }
+
+/* Keep list */
+.keep-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 20px; border-bottom: 1px solid var(--rope); }
+.keep-tools .find { position: relative; flex: 1 1 240px; max-width: 360px; }
+.keep-tools .find svg { position: absolute; left: 13px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; color: var(--smoke); pointer-events: none; }
+.keep-tools .find input { padding-left: 40px; height: 42px; }
+.keep-tools label.chk { display: inline-flex; align-items: center; gap: 8px; color: var(--receipt); font-size: 14.5px; cursor: pointer; }
+.keep-tools label.chk input { width: 17px; height: 17px; }
+table.keep { width: 100%; }
+table.keep th { text-align: left; }
+table.keep th.n { text-align: right; }
+table.keep tr.tier-row td { text-align: left; }
+table.keep td { vertical-align: middle; padding-top: 10px; padding-bottom: 10px; }
+table.keep td.it { min-width: 220px; }
+.it-in { display: flex; align-items: center; gap: 10px; }
+.it-name { font-weight: 600; }
+.it-sub { display: block; font-size: 12.5px; color: var(--smoke); font-weight: 400; margin-top: 2px; }
+.uses { display: flex; flex-wrap: wrap; gap: 5px; }
+.use { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: var(--pier-2); border: 1px solid var(--rope); font-size: 12.5px; font-weight: 600; color: var(--smoke); white-space: nowrap; }
+.use.pinned { background: var(--sodium-soft); border-color: transparent; color: var(--sodium); }
+table.keep td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.keep td.h { text-align: right; width: 1%; white-space: nowrap; }
+table.keep tr.got td.it .it-name { color: var(--smoke); }
+table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); border-bottom: 1px solid var(--rope); }
+.tier-row b { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.tier-row span { margin-left: 10px; color: var(--smoke); font-size: 13.5px; }
+.keep-foot { margin: 0; padding: 14px 20px; color: var(--smoke); font-size: 13.5px; border-top: 1px solid var(--rope); }
+.keep-none { padding: 26px 20px; color: var(--smoke); }
+
+/* Sets */
+.sets-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
+.topic-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; }
+.tier-block { display: grid; gap: 12px; }
+.tier-block + .tier-block { margin-top: 10px; }
+.tier-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; }
+.tier-title b { font-family: var(--font-display); font-weight: 700; font-size: 26px; }
+.tier-title span { color: var(--smoke); font-size: 14.5px; }
+.set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
+.card { position: relative; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px 12px 16px; border-bottom: 1px dashed var(--rope); }
+.card-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; }
+.card-name small { font-family: var(--font-body); font-weight: 500; font-size: 13.5px; color: var(--smoke); margin-left: 8px; }
+.pin {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--rope); border-radius: 999px;
+  background: transparent; color: var(--smoke); font: 600 12.5px/1 var(--font-body); cursor: pointer; white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.pin svg { width: 14px; height: 14px; }
+.pin:hover { color: var(--receipt); border-color: var(--smoke); }
+.pin[aria-pressed="true"] { background: var(--sodium-soft); border-color: transparent; color: var(--sodium); }
+.card ul { list-style: none; margin: 0; padding: 12px 14px 12px 16px; display: grid; gap: 9px; }
+.card li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; font-size: 14.5px; line-height: 1.25; }
+.card li .q, .slot-items li .q { font-weight: 700; color: var(--sodium); margin-right: 5px; }
+.card li.done .nm { color: var(--smoke); }
+.shop { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--smoke); border: 1px solid var(--rope); border-radius: 5px; padding: 0 5px; vertical-align: 1px; }
+.card-foot { display: grid; gap: 9px; padding: 12px 14px 14px 16px; border-top: 1px solid var(--rope); background: rgba(8, 16, 22, 0.18); }
+.card-math { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--smoke); }
+.card-math b { color: var(--receipt); font-weight: 600; }
+.card-math .crate b { color: var(--cash); }
+.card .stamp { top: 46%; font-size: 30px; }
+
+/* How it works */
+.how { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; }
+.how > div { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+.how > div + div { border-left: 1px solid var(--rope); }
+.how h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+.how ol { margin: 0; padding-left: 22px; display: grid; gap: 9px; color: #d5dade; }
+.how ol li::marker { color: var(--sodium); font-weight: 700; }
+.how ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #d5dade; }
+.how li::marker { color: var(--sodium); }
+.how table { width: 100%; }
+.how th, .how td { text-align: left; padding: 9px 10px; white-space: normal; }
+.how th:first-child, .how td:first-child { padding-left: 0; }
+.how td.n, .how th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.how .note { margin: 0; font-size: 13.5px; color: var(--smoke); }
+
+@media (max-width: 1080px) {
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slot:nth-child(3) { border-left: 0; }
+  .slot:nth-child(n+3) { border-top: 1px solid var(--rope); }
+}
+@media (max-width: 860px) {
+  .how { grid-template-columns: minmax(0, 1fr); }
+  .how > div + div { border-left: 0; border-top: 1px solid var(--rope); }
+}
+@media (max-width: 640px) {
+  .keep-tools .seg, .sets-head .seg { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); width: 100%; }
+  .keep-tools .seg button, .sets-head .seg button { padding: 0 6px; font-size: 13.5px; }
+  .sets-head { align-items: start; }
+  .slots { grid-template-columns: minmax(0, 1fr); }
+  .slot { border-left: 0; padding: 16px; }
+  .slot + .slot { border-top: 1px solid var(--rope); }
+  .keep-tools { padding: 14px 16px; }
+  table.keep thead { display: none; }
+  table.keep, table.keep tbody, table.keep tr, table.keep td { display: block; width: auto; }
+  table.keep tr.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 16px; border-bottom: 1px solid var(--rope); }
+  table.keep tr.item td { padding: 0; border: 0; min-width: 0; }
+  table.keep tr.item td.it { grid-column: 1; }
+  table.keep tr.item td.h { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: auto; }
+  table.keep tr.item td.u { grid-column: 1; }
+  table.keep tr.item td.n { grid-column: 1; text-align: left; font-size: 13.5px; color: var(--smoke); }
+  table.keep tr.item td.n::before { content: "Fence pays "; }
+  table.keep tr.tier-row td { padding: 14px 16px 8px; }
+  .topic-title { font-size: 32px; }
+  .how > div { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=a62eb7ba" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
+      <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
+      <a href="../upgrades/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></svg><span>Unlocks</span></a>
+      <a href="../items/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5h8.1l8.9 8.9-8 8z"/><circle cx="8.2" cy="9.2" r="1.6"/></svg><span>Prices</span></a>
+      <a href="../collections/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5l-8.5-4.3z"/><path d="M3.5 7.8 12 12l8.5-4.2M12 12v8.5M7.8 5.6l8.4 4.3"/></svg><span class="lbl-l">Collections</span><span class="lbl-s">Collect</span></a>
+      <a href="../faq/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6"/><path d="M12 17.1v.2"/></svg><span>FAQ</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="page" id="top">
+  <header class="page-head">
+    <h1>Collection tables</h1>
+    <p class="sub">All 34 sets the table can ask for, the 108 items worth keeping instead of selling, and what each crate pays. Tick off what you've got and pin the set each tab is showing in game.</p>
+  </header>
+
+  <nav class="jump" aria-label="Sections">
+    <a href="#table">Your table</a>
+    <a href="#keep">Keep list</a>
+    <a href="#sets">All 34 sets</a>
+    <a href="#how">How it works</a>
+  </nav>
+
+  <section class="panel" id="table" data-spy aria-labelledby="h-table">
+    <div class="panel-head">
+      <h2 class="panel-title" id="h-table">Your table</h2>
+      <span class="label" id="tableNote">Pick the set each tab is showing in game</span>
+    </div>
+    <div class="slots" id="slots"></div>
+  </section>
+
+  <section class="panel" id="keep" data-spy aria-labelledby="h-keep">
+    <div class="panel-head">
+      <h2 class="panel-title" id="h-keep">Keep list</h2>
+      <div class="row">
+        <button type="button" class="btn small ghost" id="copyKeep">Copy for Discord</button>
+        <button type="button" class="btn small ghost" id="clearTicks">Clear ticks</button>
+      </div>
+    </div>
+    <div class="keep-tools">
+      <div class="find">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="kq">Find an item</label>
+        <input type="search" id="kq" placeholder="Find an item, like Deity" autocomplete="off" data-slash>
+      </div>
+      <div class="seg" id="ktier" role="group" aria-label="Tier">
+        <button type="button" data-t="" aria-pressed="true">All</button>
+        <button type="button" data-t="basic" aria-pressed="false">Basic</button>
+        <button type="button" data-t="additional" aria-pressed="false">Additional</button>
+        <button type="button" data-t="special" aria-pressed="false">Special</button>
+        <button type="button" data-t="unique" aria-pressed="false">Unique</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="kPinned"> Only my table</label>
+      <label class="chk"><input type="checkbox" id="kHide"> Hide what I have</label>
+    </div>
+    <div class="table-wrap">
+      <table class="keep">
+        <thead><tr><th scope="col">Item</th><th scope="col">Needed for</th><th scope="col" class="n">Fence pays</th><th scope="col" class="h"><span class="sr-only">Have</span></th></tr></thead>
+        <tbody id="keepBody"></tbody>
+      </table>
+    </div>
+    <p class="keep-foot" id="keepFoot"></p>
+  </section>
+
+  <section id="sets" data-spy aria-labelledby="h-sets">
+    <div class="sets-head">
+      <h2 class="topic-title" id="h-sets">All 34 sets</h2>
+      <div class="seg" id="stier" role="group" aria-label="Tier">
+        <button type="button" data-t="" aria-pressed="true">All</button>
+        <button type="button" data-t="basic" aria-pressed="false">Basic</button>
+        <button type="button" data-t="additional" aria-pressed="false">Additional</button>
+        <button type="button" data-t="special" aria-pressed="false">Special</button>
+        <button type="button" data-t="unique" aria-pressed="false">Unique</button>
+      </div>
+    </div>
+    <div id="setBlocks"></div>
+  </section>
+
+  <section class="panel" id="how" data-spy aria-labelledby="h-how">
+    <div class="panel-head"><h2 class="panel-title" id="h-how">How it works</h2></div>
+    <div class="how">
+      <div>
+        <h3>From loot to crate</h3>
+        <ol>
+          <li>Get a house on a plot, then unlock the Collection Table in Construction and buy it on the Trade Laptop. Place it at your base.</li>
+          <li>Each tab on the table shows one set at a time. Items it wants get a magnifying glass in your inventory, so you can spot them before you sell.</li>
+          <li>Put the items in. When every slot is filled, press Pack and the table turns it into a crate.</li>
+          <li>Carry the crate to the Smuggler. It's cargo, so it drops if you pull a weapon and a cop can seize it.</li>
+          <li>Don't like the set? Refresh rolls a different one. The game config puts the cooldown at 10 minutes.</li>
+        </ol>
+        <h3>Worth knowing</h3>
+        <ul>
+          <li>Don't open a crate you packed yourself. Players report getting the same items back.</li>
+          <li>Items marked Shop can be bought in Looty Bay stores, but only as a Civilian and at three times the base price. The piles of 10 are never sold in shops, and car parts drop from house garages.</li>
+          <li>Almost every Special and Unique item has to be looted from safes, cabinets and locked rooms. The HUBRID Laptop is the only one in a store.</li>
+          <li>The table is part of your base, so it goes in the Federal Raid like everything else.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What it costs to unlock</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Unlock</th><th scope="col" class="n">Research</th><th scope="col" class="n">Buy</th><th scope="col">Needs</th></tr></thead>
+          <tbody id="costBody"></tbody>
+        </table></div>
+        <h3>What a crate pays</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Notoriety</th><th scope="col" class="n">Basic, Additional</th><th scope="col" class="n">Special</th><th scope="col" class="n">Unique</th></tr></thead>
+          <tbody id="payBody"></tbody>
+        </table></div>
+        <p class="note">Smuggler payouts by Notoriety, from the game data on robrun.info. The level bonus math hasn't been confirmed in game. Even a Unique set's items only fetch $69k to $91k at the fence, so packing them is worth five to seven times more.</p>
+        <p class="note" id="srcNote"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p>Ticks and pins are saved on this device only. Clear them after a wipe.</p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked December 20, 2026. <a href="../faq/#sources">Sources</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "robrun-collect-v1";
+  var fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  function money(n) { return "$" + fmt.format(Math.round(n)); }
+  function short(n) { return n >= 1e6 ? "$" + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + "M" : n >= 1000 ? "$" + Math.round(n / 1000) + "k" : "$" + n; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 15v5"/></svg>';
+
+  var state = { have: {}, pin: {}, ktier: "", stier: "", pinned: false, hide: false };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (saved.have && typeof saved.have === "object") Object.keys(saved.have).forEach(function (k) { var v = Math.floor(Number(saved.have[k])); if (v > 0 && v < 1000) state.have[k] = v; });
+      if (saved.pin && typeof saved.pin === "object") state.pin = saved.pin;
+      ["ktier", "stier"].forEach(function (k) { if (typeof saved[k] === "string") state[k] = saved[k]; });
+      state.pinned = !!saved.pinned; state.hide = !!saved.hide;
+    }
+  } catch (e) { /* start fresh */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked */ } }
+
+  var D = null, TIERS = {}, SETS = {}, uses = {}, maxQty = {};
+  function setLabel(st) { return TIERS[st.tier].name + " " + st.n; }
+  function need(st) { var t = 0; st.items.forEach(function (e) { t += e.qty; }); return t; }
+  function got(st) { var t = 0; st.items.forEach(function (e) { t += Math.min(e.qty, state.have[e.id] || 0); }); return t; }
+  function rc(r) { return "r-" + String(r || "common").toLowerCase(); }
+
+  // ---------- Have controls ----------
+  function haveCtl(id, qty) {
+    var h = state.have[id] || 0, it = D.items[id];
+    if (qty <= 1) return '<button type="button" class="tick" data-tick="' + esc(id) + '" aria-pressed="' + (h > 0) + '" aria-label="Have ' + esc(it.name) + '">' + TICK + "</button>";
+    return '<span class="count' + (h >= qty ? " full" : "") + '"><button type="button" data-dec="' + esc(id) + '" aria-label="One less ' + esc(it.name) + '"' + (h ? "" : " disabled") + '>−</button>' +
+      '<output aria-live="polite"><b>' + h + "</b>/" + qty + '</output><button type="button" data-inc="' + esc(id) + '" data-max="' + qty + '" aria-label="One more ' + esc(it.name) + '"' + (h >= qty ? " disabled" : "") + ">+</button></span>";
+  }
+  function itemLine(e, showShop) {
+    var it = D.items[e.id], h = state.have[e.id] || 0;
+    return '<li class="' + (h >= e.qty ? "done " : "") + rc(it.rarity) + '"><span class="dot" aria-hidden="true"></span>' +
+      '<span class="nm">' + (e.qty > 1 ? '<span class="q">' + e.qty + "×</span>" : "") + esc(it.name) + (showShop && it.shop ? '<span class="shop">Shop</span>' : "") + "</span>" +
+      haveCtl(e.id, e.qty) + "</li>";
+  }
+
+  // ---------- Your table ----------
+  function renderSlots() {
+    var html = D.tiers.map(function (t) {
+      var sets = D.sets.filter(function (s) { return s.tier === t.id; });
+      var cur = SETS[state.pin[t.id]];
+      var opts = '<option value="">Not picked yet</option>' + sets.map(function (s) {
+        var label = s.theme ? s.theme : s.items.map(function (e) { return D.items[e.id].name; }).slice(0, 2).join(", ") + "…";
+        return '<option value="' + s.id + '"' + (cur && cur.id === s.id ? " selected" : "") + ">Set " + s.n + ": " + esc(label) + "</option>";
+      }).join("");
+      var body;
+      if (cur) {
+        var g = got(cur), n = need(cur), ready = g >= n;
+        body = '<ul class="slot-items">' + cur.items.map(function (e) { return itemLine(e, true); }).join("") + "</ul>" +
+          '<div class="bar" aria-hidden="true"><i style="width:' + (g / n * 100).toFixed(1) + '%"></i></div>' +
+          '<div class="slot-foot"><span>' + (ready ? "<b>Ready to pack</b>" : "<b>" + g + " of " + n + "</b> in") + "</span><span>Crate " + money(t.pay) + "</span></div>";
+      } else {
+        body = '<p class="slot-empty">Pick the set this tab is showing and its items show up here to tick off.</p>';
+      }
+      var lock = t.id === "basic" ? "Comes with the table" : '<a href="../upgrades/#' + t.unlock.replace(/_/g, "-") + '">Needs the ' + esc(t.name) + " Collection upgrade</a>";
+      return '<div class="slot' + (cur && got(cur) >= need(cur) ? " ready" : "") + '" data-tier="' + t.id + '">' +
+        '<div class="slot-top"><span class="slot-name">' + esc(t.name) + '</span><span class="slot-pay">' + short(t.pay) + "</span></div>" +
+        '<label class="sr-only" for="pick-' + t.id + '">Set the ' + esc(t.name) + ' tab is showing</label><select id="pick-' + t.id + '" data-pick="' + t.id + '">' + opts + "</select>" +
+        body + '<span class="slot-lock">' + lock + "</span></div>";
+    }).join("");
+    $("slots").innerHTML = html;
+    var pinned = Object.keys(state.pin).filter(function (k) { return SETS[state.pin[k]]; }).length;
+    $("tableNote").textContent = pinned ? pinned + (pinned === 1 ? " tab picked" : " tabs picked") : "Pick the set each tab is showing in game";
+  }
+
+  // ---------- Keep list ----------
+  function renderKeep() {
+    var q = $("kq").value.trim().toLowerCase(), rows = [], shown = 0, total = 0;
+    var pinnedIds = {};
+    Object.keys(state.pin).forEach(function (t) { var s = SETS[state.pin[t]]; if (s) s.items.forEach(function (e) { pinnedIds[e.id] = 1; }); });
+    D.tiers.forEach(function (t) {
+      if (state.ktier && state.ktier !== t.id) return;
+      var ids = [];
+      Object.keys(uses).forEach(function (id) {
+        if (uses[id].some(function (u) { return u.set.tier === t.id; }) && (state.ktier || primaryTier(id) === t.id)) ids.push(id);
+      });
+      ids.sort(function (a, b) { return D.items[a].name.localeCompare(D.items[b].name); });
+      var trs = ids.filter(function (id) {
+        total++;
+        var it = D.items[id], h = state.have[id] || 0;
+        if (state.pinned && !pinnedIds[id]) return false;
+        if (state.hide && h >= maxQty[id]) return false;
+        if (q && (it.name + " " + (it.aka || "") + " " + it.rarity).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      }).map(function (id) {
+        shown++;
+        var it = D.items[id], h = state.have[id] || 0;
+        var u = uses[id].map(function (x) { return '<span class="use' + (state.pin[x.set.tier] === x.set.id ? " pinned" : "") + '">' + esc(setLabel(x.set)) + (x.qty > 1 ? " ×" + x.qty : "") + "</span>"; }).join("");
+        return '<tr class="item ' + rc(it.rarity) + (h >= maxQty[id] ? " got" : "") + '"><td class="it"><span class="it-in"><span class="dot" aria-hidden="true"></span><span><span class="it-name">' + esc(it.name) + (it.shop ? '<span class="shop">Shop</span>' : "") + "</span>" +
+          (it.aka ? '<span class="it-sub">Listed as ' + esc(it.aka) + " on ROB RUN Wiki</span>" : "") + "</span></span></td>" +
+          '<td class="u"><span class="uses">' + u + "</span></td>" +
+          '<td class="n">' + money(it.fence) + (maxQty[id] > 1 ? " each" : "") + "</td>" +
+          '<td class="h">' + haveCtl(id, maxQty[id]) + "</td></tr>";
+      });
+      if (trs.length) rows.push('<tr class="tier-row"><td colspan="4"><b>' + esc(t.name) + "</b><span>" + esc(t.crate) + ", " + money(t.pay) + "</span></td></tr>" + trs.join(""));
+    });
+    $("keepBody").innerHTML = rows.join("") || '<tr><td colspan="4" class="keep-none">' + (state.pinned && !Object.keys(pinnedIds).length ? "Pick your table's sets above and their items show up here." : "Nothing matches that.") + "</td></tr>";
+    var have = Object.keys(uses).filter(function (id) { return (state.have[id] || 0) >= maxQty[id]; }).length;
+    $("keepFoot").textContent = "Showing " + shown + " of " + Object.keys(uses).length + " items. You've ticked " + have + ". Fence prices at Notoriety 1, up to 50% more at Notoriety 5.";
+  }
+  // Basic and Additional share their piles of 10, so list each item once under the first tier that needs it
+  function primaryTier(id) { return uses[id][0].set.tier; }
+
+  // ---------- All sets ----------
+  function renderSets() {
+    $("setBlocks").innerHTML = D.tiers.filter(function (t) { return !state.stier || state.stier === t.id; }).map(function (t) {
+      var sets = D.sets.filter(function (s) { return s.tier === t.id; });
+      return '<div class="tier-block"><h3 class="tier-title"><b>' + esc(t.name) + "</b><span>" + sets.length + " sets, each packs into a " + esc(t.crate) + " worth " + money(t.pay) + ". " + esc(t.opens) + ".</span></h3>" +
+        '<div class="set-grid">' + sets.map(cardHtml).join("") + "</div></div>";
+    }).join("");
+  }
+  function cardHtml(st) {
+    var g = got(st), n = need(st), pinned = state.pin[st.tier] === st.id, pay = TIERS[st.tier].pay;
+    return '<article class="panel card' + (g >= n ? " ready" : "") + '" id="' + st.id + '">' +
+      '<div class="card-head"><span class="card-name">' + esc(setLabel(st)) + (st.theme ? "<small>" + esc(st.theme) + "</small>" : "") + "</span>" +
+      '<button type="button" class="pin" data-pin="' + st.id + '" aria-pressed="' + pinned + '">' + PIN + (pinned ? "On my table" : "Pin to table") + "</button></div>" +
+      "<ul>" + st.items.map(function (e) { return itemLine(e, true); }).join("") + "</ul>" +
+      '<div class="card-foot"><div class="bar" aria-hidden="true"><i style="width:' + (g / n * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="card-math"><span>Items fence for <b>' + money(st.fence) + '</b></span><span class="crate">Crate <b>' + money(pay) + "</b></span></div></div></article>";
+  }
+
+  function renderAll() { renderSlots(); renderKeep(); renderSets(); }
+
+  // Change how many of an item you have, then redraw and celebrate a finished set
+  function setHave(id, v) {
+    var before = {};
+    D.sets.forEach(function (s) { before[s.id] = got(s) >= need(s); });
+    v = Math.max(0, Math.min(maxQty[id] || 1, v));
+    if (v) state.have[id] = v; else delete state.have[id];
+    save();
+    var y = window.scrollY;
+    renderAll();
+    window.scrollTo(0, y);
+    D.sets.forEach(function (s) {
+      if (!before[s.id] && got(s) >= need(s)) {
+        var card = $(s.id);
+        if (window.RR) {
+          if (card && RR.stamp && state.pin[s.tier] !== s.id) RR.stamp(card, "Ready to pack", "good");
+          var slot = document.querySelector('.slot[data-tier="' + s.tier + '"]');
+          if (state.pin[s.tier] === s.id && slot && RR.stamp) RR.stamp(slot, "Ready to pack", "good");
+        }
+        if (window.RR) RR.toast(setLabel(s) + " is complete. Pack it.");
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !D) return;
+    if (b.dataset.tick) { setHave(b.dataset.tick, (state.have[b.dataset.tick] || 0) ? 0 : 1); return; }
+    if (b.dataset.inc) { setHave(b.dataset.inc, (state.have[b.dataset.inc] || 0) + 1); return; }
+    if (b.dataset.dec) { setHave(b.dataset.dec, (state.have[b.dataset.dec] || 0) - 1); return; }
+    if (b.dataset.pin) {
+      var st = SETS[b.dataset.pin];
+      if (state.pin[st.tier] === st.id) delete state.pin[st.tier]; else state.pin[st.tier] = st.id;
+      save(); renderAll();
+      if (window.RR) RR.toast(state.pin[st.tier] ? setLabel(st) + " is on your table" : setLabel(st) + " unpinned");
+      return;
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var s = e.target.closest("[data-pick]");
+    if (!s) return;
+    if (s.value) state.pin[s.dataset.pick] = s.value; else delete state.pin[s.dataset.pick];
+    save(); renderAll();
+    var slot = document.querySelector('.slot[data-tier="' + s.dataset.pick + '"]');
+    if (slot && window.RR) RR.flash(slot);
+  });
+  function segWire(elId, key, fn) {
+    var box = $(elId);
+    [].forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", String(c.dataset.t === state[key])); });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-t]");
+      if (!b) return;
+      state[key] = b.dataset.t; save();
+      [].forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+      fn();
+    });
+  }
+
+  // Discord: what your pinned sets still need, or the whole keep list by tier
+  function keepText() {
+    var picked = D.tiers.map(function (t) { return SETS[state.pin[t.id]]; }).filter(Boolean), lines = [];
+    if (picked.length) {
+      lines.push("Collection table, still needed:");
+      picked.forEach(function (s) {
+        var miss = s.items.filter(function (e) { return (state.have[e.id] || 0) < e.qty; }).map(function (e) {
+          var left = e.qty - (state.have[e.id] || 0);
+          return (left > 1 ? left + " " : "") + D.items[e.id].name;
+        });
+        lines.push(setLabel(s) + (s.theme ? " (" + s.theme + ")" : "") + ": " + (miss.length ? miss.join(", ") : "ready to pack"));
+      });
+    } else {
+      lines.push("Collection table keep list (don't sell these):");
+      D.tiers.forEach(function (t) {
+        lines.push("");
+        lines.push(t.name + " (" + short(t.pay) + " crate):");
+        D.sets.filter(function (s) { return s.tier === t.id; }).forEach(function (s) {
+          lines.push("  " + s.n + ". " + s.items.map(function (e) { return (e.qty > 1 ? e.qty + " " : "") + D.items[e.id].name; }).join(", "));
+        });
+      });
+    }
+    lines.push("robruntools.github.io/collections/");
+    return lines.join("\n");
+  }
+  $("copyKeep").addEventListener("click", function () {
+    var t = keepText();
+    function done() { if (window.RR) RR.toast("Copied. Paste it in Discord."); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { window.prompt("Copy this:", t); });
+    else window.prompt("Copy this:", t);
+  });
+  var armed = null;
+  $("clearTicks").addEventListener("click", function () {
+    var b = this;
+    if (!armed) {
+      b.textContent = "Tap again to clear";
+      armed = setTimeout(function () { armed = null; b.textContent = "Clear ticks"; }, 3000);
+      return;
+    }
+    clearTimeout(armed); armed = null; b.textContent = "Clear ticks";
+    state.have = {}; save(); renderAll();
+    if (window.RR) RR.toast("Ticks cleared. Pins kept.");
+  });
+
+  function boot(d) {
+    D = d;
+    d.tiers.forEach(function (t) { TIERS[t.id] = t; });
+    d.sets.forEach(function (s) { SETS[s.id] = s; s.items.forEach(function (e) { (uses[e.id] = uses[e.id] || []).push({ set: s, qty: e.qty }); maxQty[e.id] = Math.max(maxQty[e.id] || 0, e.qty); }); });
+    Object.keys(state.pin).forEach(function (k) { if (!SETS[state.pin[k]] || SETS[state.pin[k]].tier !== k) delete state.pin[k]; });
+    $("kPinned").checked = state.pinned; $("kHide").checked = state.hide;
+    $("kPinned").addEventListener("change", function () { state.pinned = this.checked; save(); renderKeep(); });
+    $("kHide").addEventListener("change", function () { state.hide = this.checked; save(); renderKeep(); });
+    $("kq").addEventListener("input", renderKeep);
+    segWire("ktier", "ktier", renderKeep);
+    segWire("stier", "stier", renderSets);
+    var b = d.payBonus;
+    $("payBody").innerHTML = b.map(function (x, i) {
+      return "<tr><td>Level " + (i + 1) + '</td><td class="n">' + money(50000 * (1 + x)) + '</td><td class="n">' + money(150000 * (1 + x)) + '</td><td class="n">' + money(500000 * (1 + x)) + "</td></tr>";
+    }).join("");
+    $("srcNote").textContent = "Sources: " + d.source;
+    fetch("../data/shipments.json").then(function (r) { return r.json(); }).then(function (sd) {
+      var by = {}; sd.items.forEach(function (it) { by[it.id] = it; });
+      var ids = ["collection_table", "collection_upgrade_1", "collection_upgrade_2", "collection_upgrade_3"], tot = 0;
+      $("costBody").innerHTML = ids.map(function (id) {
+        var it = by[id]; if (!it) return "";
+        tot += (it.unlock || 0) + (it.buy || 0);
+        return '<tr><td><a href="../upgrades/#' + id.replace(/_/g, "-") + '">' + esc(it.name) + '</a></td><td class="n">' + money(it.unlock) + '</td><td class="n">' + money(it.buy) + "</td><td>Tier " + esc(it.tier) + (it.settlement > 1 ? ", level " + it.settlement + " settlement" : "") + "</td></tr>";
+      }).join("") + '<tr><td><b>All four</b></td><td class="n" colspan="2"><b>' + money(tot) + "</b></td><td></td></tr>";
+    }).catch(function () { $("costBody").innerHTML = '<tr><td colspan="4">Couldn\'t load unlock costs.</td></tr>'; });
+    renderAll();
+    if (location.hash && document.querySelector(location.hash) && window.RR) setTimeout(function () { RR.scrollTo(document.querySelector(location.hash)); }, 60);
+  }
+
+  fetch("../data/collections.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(boot).catch(function () {
+    $("slots").innerHTML = '<p class="slot-empty" style="padding:20px">Couldn\'t load the collection data. Check your connection and reload.</p>';
+  });
+})();
+</script>
+</body>
+</html>

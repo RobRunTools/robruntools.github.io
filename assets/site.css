@@ -13,6 +13,7 @@
 @font-face { font-family: "Permanent Marker"; src: url("fonts/permanent-marker-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root {
+  --r-common: #a9b8c0; --r-uncommon: #78e4ad; --r-epic: #a98cf2; --r-legendary: #f9a11b; --r-exotic: #f06b5e;
   --bay: #12212c;
   --pier: #1a2d3a;
   --pier-2: #213747;
@@ -142,6 +143,7 @@ img, svg { display: block; }
   background: var(--sodium);
 }
 .nav-links a.home { display: none; }
+.nav-links .lbl-s { display: none; }
 .nav-pill {
   position: absolute;
   top: 50%;
@@ -387,6 +389,7 @@ input[type="checkbox"] { accent-color: var(--sodium); }
 .jump.thumb-on a[aria-current="true"] { background: transparent; border-color: transparent; }
 
 /* ---------- Tables ---------- */
+.table-wrap { position: relative; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 11px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rope); }
 th { font-size: 13px; font-weight: 500; color: var(--smoke); background: var(--pier); }
@@ -667,6 +670,8 @@ details.acc[open] > summary .chev { transform: rotate(180deg); color: var(--sodi
     font-size: 12px;
   }
   .nav-links a svg { display: block; transition: transform 200ms var(--ease); }
+  .nav-links .lbl-l { display: none; }
+  .nav-links .lbl-s { display: inline; }
   .nav-links a[aria-current="page"] { color: var(--sodium); }
   .nav-links a[aria-current="page"] svg { transform: translateY(-1px); }
   .nav-links a[aria-current="page"]::after { bottom: auto; top: 0; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; }
@@ -676,3 +681,6 @@ details.acc[open] > summary .chev { transform: rotate(180deg); color: var(--sodi
   .pad { padding: 16px; }
   .panel-head { padding: 14px 16px; }
 }
+
+.r-common { --rc: var(--r-common); } .r-uncommon { --rc: var(--r-uncommon); } .r-epic { --rc: var(--r-epic); }
+.r-legendary { --rc: var(--r-legendary); } .r-exotic { --rc: var(--r-exotic); }
