@@ -8,15 +8,16 @@
 <meta property="og:title" content="ROB RUN Unlock Tree">
 <meta property="og:description" content="All 173 shipments laid out like the game. Pick what you want and see what it costs to unlock and buy.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="../assets/favicon-32.png?v=a62eb7ba" sizes="32x32" type="image/png">
-<link rel="icon" href="../assets/logo-192.png?v=a62eb7ba" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=a62eb7ba">
+<link rel="icon" href="../assets/favicon-32.png?v=1fec50e5" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=1fec50e5" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=1fec50e5">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=a62eb7ba">
-<script src="../assets/site.js?v=a62eb7ba"></script>
+<link rel="stylesheet" href="../assets/site.css?v=1fec50e5">
+<script src="../assets/site.js?v=1fec50e5"></script>
+<script src="../assets/icons.js?v=1fec50e5"></script>
 <style>
 :root { --t1: #78e4ad; --t2: #a98cf2; --t3: #f9a11b; --tany: #8ea3ae; --jail: #f0946a; }
 .page { max-width: 1440px; }
@@ -81,6 +82,7 @@
 .tile .tn { position: absolute; left: 5px; right: 5px; top: 48px; font-size: 11px; font-weight: 600; line-height: 1.15; text-align: center; color: #cfd4d1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tile .tp { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1; color: var(--sodium); font-variant-numeric: tabular-nums; }
 .tile::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -5px; height: 4px; border-radius: 0 0 4px 4px; background: var(--tc, var(--tany)); }
+.tile .tnew { position: absolute; top: -8px; right: -6px; z-index: 2; padding: 2px 6px; border-radius: 6px; background: var(--sodium); color: var(--on-sodium); font-size: 10px; font-weight: 700; line-height: 1.3; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 .tile .tr { position: absolute; top: 5px; left: 7px; font-size: 10.5px; font-weight: 700; color: var(--tc, var(--tany)); }
 .tile .jb { position: absolute; top: -9px; right: -7px; padding: 0 5px; border-radius: 99px; background: #3a2418; border: 1px solid var(--jail); color: var(--jail); font-size: 10.5px; font-weight: 700; line-height: 16px; }
 .tile:hover { border-color: #8ea3ae; color: #fff; transform: translateY(-2px); }
@@ -203,7 +205,7 @@
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=a62eb7ba" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=1fec50e5" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
@@ -232,7 +234,7 @@
 <footer class="foot">
   <div class="foot-in">
     <p>Your plan and what you own are saved on this device only.</p>
-    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked December 20, 2026. <a href="../faq/#sources">Sources</a></p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked <span data-checked>December 20, 2026</span>. <a href="../faq/#sources">Sources</a></p>
   </div>
 </footer>
 
@@ -649,7 +651,7 @@
       if (state.sel === n.id) cls.push("sel");
       if (state.hideOwned && owned[n.id]) cls.push("dim");
       html += '<button type="button" class="' + cls.join(" ") + '" data-id="' + esc(n.id) + '" style="left:' + (p.x + ox) + "px;top:" + (p.y + oy) + 'px" title="' + esc(label(n) + ": unlock " + money(n.unlock) + (n.buy ? ", buy " + money(n.buy) : "")) + '">' +
-        '<span class="tr">' + esc(n.tier === "Any" ? "" : n.tier) + "</span>" + svgIcon(iconFor(n)) + '<span class="tn">' + esc(label(n)) + "</span>" + '<span class="tp">' + short(n.unlock) + "</span>" +
+        '<span class="tr">' + esc(n.tier === "Any" ? "" : n.tier) + "</span>" + (n.new ? '<span class="tnew">New</span>' : "") + svgIcon(iconFor(n)) + '<span class="tn">' + esc(label(n)) + "</span>" + '<span class="tp">' + short(n.unlock) + "</span>" +
         (n.jail ? '<span class="jb" title="Needs ' + n.jail + ' years of jail time">' + n.jail + "</span>" : "") + "</button>";
     });
     el.world.innerHTML = html;
@@ -798,7 +800,7 @@
     if (tier) reqs.push("a Tier " + ["", "I", "II", "III"][tier] + " settlement");
     if (jail) reqs.push(jail + " years of jail time");
     el.detail.innerHTML =
-      '<div class="tags"><span class="tag">' + esc(n.branch) + '</span><span class="tag' + (n.settlement === 3 ? " accent" : "") + '">' + (n.tier === "Any" ? "Any tier" : "Tier " + esc(n.tier)) + "</span>" + (owned[n.id] ? '<span class="tag good">You have this</span>' : "") + (inPlan ? '<span class="tag accent">In your plan</span>' : "") + "</div>" +
+      '<div class="tags"><span class="tag">' + esc(n.branch) + '</span><span class="tag' + (n.settlement === 3 ? " accent" : "") + '">' + (n.tier === "Any" ? "Any tier" : "Tier " + esc(n.tier)) + "</span>" + (n.new ? '<span class="tag accent">New Dec 18</span>' : "") + (owned[n.id] ? '<span class="tag good">You have this</span>' : "") + (inPlan ? '<span class="tag accent">In your plan</span>' : "") + "</div>" +
       '<h2 class="title">' + esc(label(n)) + "</h2>" +
       '<div class="facts">' +
       '<div class="fact"><span class="label">Unlock</span><span class="v">' + money(n.unlock) + "</span></div>" +

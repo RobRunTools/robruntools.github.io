@@ -8,15 +8,16 @@
 <meta property="og:title" content="ROB RUN collection tables">
 <meta property="og:description" content="All 34 sets, the 108 items to keep, crate payouts and a tracker.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="../assets/favicon-32.png?v=a62eb7ba" sizes="32x32" type="image/png">
-<link rel="icon" href="../assets/logo-192.png?v=a62eb7ba" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=a62eb7ba">
+<link rel="icon" href="../assets/favicon-32.png?v=1fec50e5" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=1fec50e5" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=1fec50e5">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=a62eb7ba">
-<script src="../assets/site.js?v=a62eb7ba"></script>
+<link rel="stylesheet" href="../assets/site.css?v=1fec50e5">
+<script src="../assets/site.js?v=1fec50e5"></script>
+<script src="../assets/icons.js?v=1fec50e5"></script>
 <style>
 /* ---------- Collections ---------- */
 .dot { display: inline-block; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--rc, var(--r-common)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc, var(--r-common)) 18%, transparent); }
@@ -54,6 +55,7 @@
 .slot-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .slot-items li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; font-size: 14.5px; line-height: 1.25; }
 .slot-items li.done .nm { color: var(--smoke); text-decoration: line-through; text-decoration-color: rgba(147, 168, 180, 0.5); }
+li.done .itile { opacity: 0.55; }
 .slot-empty { margin: 0; color: var(--smoke); font-size: 14px; }
 .slot-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--smoke); }
 .slot-foot b { color: var(--receipt); }
@@ -100,7 +102,8 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
 .tier-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; }
 .tier-title b { font-family: var(--font-display); font-weight: 700; font-size: 26px; }
 .tier-title span { color: var(--smoke); font-size: 14.5px; }
-.set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
+.set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+.card li .nm, .slot-items li .nm { min-width: 0; overflow-wrap: break-word; }
 .card { position: relative; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px 12px 16px; border-bottom: 1px dashed var(--rope); }
 .card-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; }
@@ -174,7 +177,7 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=a62eb7ba" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=1fec50e5" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
@@ -295,7 +298,7 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
 <footer class="foot">
   <div class="foot-in">
     <p>Ticks and pins are saved on this device only. Clear them after a wipe.</p>
-    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked December 20, 2026. <a href="../faq/#sources">Sources</a></p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked <span data-checked>December 20, 2026</span>. <a href="../faq/#sources">Sources</a></p>
   </div>
 </footer>
 
@@ -328,6 +331,7 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
   function need(st) { var t = 0; st.items.forEach(function (e) { t += e.qty; }); return t; }
   function got(st) { var t = 0; st.items.forEach(function (e) { t += Math.min(e.qty, state.have[e.id] || 0); }); return t; }
   function rc(r) { return "r-" + String(r || "common").toLowerCase(); }
+  function tile(id, size) { var it = D.items[id]; return window.RRI ? RRI.tile(id, "", it.rarity, size || "sm") : '<span class="dot" aria-hidden="true"></span>'; }
 
   // ---------- Have controls ----------
   function haveCtl(id, qty) {
@@ -338,7 +342,7 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
   }
   function itemLine(e, showShop) {
     var it = D.items[e.id], h = state.have[e.id] || 0;
-    return '<li class="' + (h >= e.qty ? "done " : "") + rc(it.rarity) + '"><span class="dot" aria-hidden="true"></span>' +
+    return '<li class="' + (h >= e.qty ? "done " : "") + rc(it.rarity) + '">' + tile(e.id) +
       '<span class="nm">' + (e.qty > 1 ? '<span class="q">' + e.qty + "×</span>" : "") + esc(it.name) + (showShop && it.shop ? '<span class="shop">Shop</span>' : "") + "</span>" +
       haveCtl(e.id, e.qty) + "</li>";
   }
@@ -395,7 +399,7 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
         shown++;
         var it = D.items[id], h = state.have[id] || 0;
         var u = uses[id].map(function (x) { return '<span class="use' + (state.pin[x.set.tier] === x.set.id ? " pinned" : "") + '">' + esc(setLabel(x.set)) + (x.qty > 1 ? " ×" + x.qty : "") + "</span>"; }).join("");
-        return '<tr class="item ' + rc(it.rarity) + (h >= maxQty[id] ? " got" : "") + '"><td class="it"><span class="it-in"><span class="dot" aria-hidden="true"></span><span><span class="it-name">' + esc(it.name) + (it.shop ? '<span class="shop">Shop</span>' : "") + "</span>" +
+        return '<tr class="item ' + rc(it.rarity) + (h >= maxQty[id] ? " got" : "") + '"><td class="it"><span class="it-in">' + tile(id) + '<span><span class="it-name">' + esc(it.name) + (it.shop ? '<span class="shop">Shop</span>' : "") + "</span>" +
           (it.aka ? '<span class="it-sub">Listed as ' + esc(it.aka) + " on ROB RUN Wiki</span>" : "") + "</span></span></td>" +
           '<td class="u"><span class="uses">' + u + "</span></td>" +
           '<td class="n">' + money(it.fence) + (maxQty[id] > 1 ? " each" : "") + "</td>" +
@@ -557,7 +561,8 @@ table.keep tr.tier-row td { padding: 14px 20px 8px; background: var(--pier); bor
       }).join("") + '<tr><td><b>All four</b></td><td class="n" colspan="2"><b>' + money(tot) + "</b></td><td></td></tr>";
     }).catch(function () { $("costBody").innerHTML = '<tr><td colspan="4">Couldn\'t load unlock costs.</td></tr>'; });
     renderAll();
-    if (location.hash && document.querySelector(location.hash) && window.RR) setTimeout(function () { RR.scrollTo(document.querySelector(location.hash)); }, 60);
+    var target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && window.RR) setTimeout(function () { RR.scrollTo(target); if (SETS[target.id]) setTimeout(function () { RR.flash(target); }, 450); }, 60);
   }
 
   fetch("../data/collections.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(boot).catch(function () {

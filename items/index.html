@@ -8,15 +8,16 @@
 <meta property="og:title" content="ROB RUN Price Check">
 <meta property="og:description" content="Look up what any item sells for, add up your haul and split it with your crew.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="../assets/favicon-32.png?v=a62eb7ba" sizes="32x32" type="image/png">
-<link rel="icon" href="../assets/logo-192.png?v=a62eb7ba" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=a62eb7ba">
+<link rel="icon" href="../assets/favicon-32.png?v=1fec50e5" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=1fec50e5" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=1fec50e5">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=a62eb7ba">
-<script src="../assets/site.js?v=a62eb7ba"></script>
+<link rel="stylesheet" href="../assets/site.css?v=1fec50e5">
+<script src="../assets/site.js?v=1fec50e5"></script>
+<script src="../assets/icons.js?v=1fec50e5"></script>
 <style>
 :root { --r-common: #a9b8c0; --r-uncommon: #78e4ad; --r-epic: #a98cf2; --r-legendary: #f9a11b; --r-exotic: #f06b5e; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
@@ -42,12 +43,20 @@
 .rchip.all[aria-pressed="true"] { border-color: var(--sodium); background: var(--sodium-soft); color: var(--sodium); }
 .results { list-style: none; margin: 0; padding: 0; }
 .results > li { position: relative; border-bottom: 1px solid var(--rope); }
-.results > li::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--rc, var(--rope)); }
+.results > li::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--rc, var(--rope)); opacity: 0.7; }
+.row .open:hover .itile { transform: translateY(-1px) rotate(-3deg); }
+.row .itile { transition: transform 220ms var(--ease); }
+.lvl button { min-width: 38px; padding: 0 8px; font-variant-numeric: tabular-nums; }
+.hrange { margin: -6px 0 0; font-size: 13px; color: var(--smoke); }
+.hrange:empty { display: none; }
+.keepchip { --rc: var(--cash); }
+.keepchip[aria-pressed="false"] { color: var(--cash); }
+.keepchip[aria-pressed="true"] { background: var(--cash); border-color: var(--cash); color: #0f2a1d; }
 .results > li:last-child { border-bottom: 0; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
 .row .open {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center;
-  padding: 13px 8px 13px 20px; border: 0; background: transparent; color: var(--receipt); text-align: left; cursor: pointer; font: inherit;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center;
+  padding: 11px 8px 11px 18px; border: 0; background: transparent; color: var(--receipt); text-align: left; cursor: pointer; font: inherit;
   transition: background-color 140ms ease;
 }
 .row .open:hover { background: rgba(255, 255, 255, 0.025); }
@@ -91,7 +100,8 @@
 /* Haul */
 .haul { position: sticky; top: calc(var(--nav-h) + 74px); display: grid; gap: 16px; padding: 20px; }
 .haul-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 40vh; overflow: auto; }
-.haul-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 15px; padding: 4px 0 4px 10px; border-left: 3px solid var(--rc, var(--rope)); border-radius: 2px; }
+.haul-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px 10px; align-items: center; font-size: 15px; padding: 2px 0; }
+.haul-list .hcol { min-width: 0; }
 .haul-list .hn { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .haul-list .hv { display: block; font-size: 13px; color: var(--smoke); font-variant-numeric: tabular-nums; }
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--rope); border-radius: 8px; background: var(--pier-2); }
@@ -138,7 +148,7 @@
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=a62eb7ba" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=1fec50e5" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
@@ -169,7 +179,7 @@
 <footer class="foot">
   <div class="foot-in">
     <p>Your haul is saved on this device only.</p>
-    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked December 20, 2026. <a href="../faq/#sources">Sources</a></p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked <span data-checked>December 20, 2026</span>. <a href="../faq/#sources">Sources</a></p>
   </div>
 </footer>
 
@@ -185,20 +195,28 @@
   function money(n) { return "$" + fmt.format(Math.round(n)); }
   function hashOf(id) { return id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function rc(it) { return "r-" + (it.rarity || "").toLowerCase(); }
+  // Notoriety bonus: the Fence pays +10/20/35/50% at levels 2-5, the Smuggler +5/10/15/25% on cargo (robrun.info game data)
+  var FENCE = [1, 1.1, 1.2, 1.35, 1.5], CARGO = [1, 1.05, 1.1, 1.15, 1.25];
+  function at(it, lvl) { if (!it.min) return it.max || 0; var t = it.max / it.min < 1.4 ? CARGO : FENCE; return Math.round(it.min * t[(lvl || 1) - 1]); }
+  function tileOf(it, size) { return window.RRI ? RRI.tile(it.id, it.category, it.rarity, size) : ""; }
 
   function loadHaul() {
     try {
       var o = JSON.parse(localStorage.getItem(HAUL_KEY) || "null");
-      if (o && typeof o === "object") return { items: o.items && typeof o.items === "object" ? o.items : {}, crew: Math.max(1, Math.min(12, Number(o.crew) || 0)) || null, basis: o.basis || "mid" };
+      if (o && typeof o === "object") {
+        var lvl = Math.round(Number(o.lvl));
+        if (!(lvl >= 1 && lvl <= 5)) lvl = o.basis === "high" ? 5 : o.basis === "low" ? 1 : o.basis === "mid" ? 3 : 1;
+        return { items: o.items && typeof o.items === "object" ? o.items : {}, crew: Math.max(1, Math.min(12, Number(o.crew) || 0)) || null, lvl: lvl };
+      }
     } catch (e) { /* ignore */ }
-    return { items: {}, crew: null, basis: "mid" };
+    return { items: {}, crew: null, lvl: 1 };
   }
   function saveHaul() { try { localStorage.setItem(HAUL_KEY, JSON.stringify(haul)); } catch (e) { /* ignore */ } }
   function splitCrew() { try { var s = JSON.parse(localStorage.getItem(SPLIT_KEY) || "null"); return s && s.crew ? Number(s.crew) : 3; } catch (e) { return 3; } }
 
   var haul = loadHaul();
   if (!haul.crew) haul.crew = splitCrew();
-  var items = [], byId = {}, ships = {}, open = null, justOpened = null, showAll = false, rarity = "", src = {}, keep = {};
+  var items = [], byId = {}, ships = {}, open = null, justOpened = null, showAll = false, rarity = "", src = {}, keep = {}, keepOnly = false;
 
   Promise.all([
     fetch("../data/items.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
@@ -239,9 +257,11 @@
       '<div class="field"><label for="cat">Type</label><select id="cat"><option value="">Everything</option>' +
       cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label for="sort">Sort</label><select id="sort"><option value="value">Worth the most</option><option value="low">Worth the least</option><option value="name">Name A–Z</option><option value="rarity">Rarity</option></select></div>' +
+      '<div class="field"><span class="label" id="lvlLabel">Your Notoriety</span>' + '<span class="seg lvl" role="group" aria-label="Your Notoriety level">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-lvl="' + n + '">' + n + "</button>"; }).join("") + "</span>" + "</div>" +
       "</div>" +
       '<div class="rars" id="rars" role="group" aria-label="Rarity"><button type="button" class="rchip all" data-r="" aria-pressed="true">All</button>' +
       RARITIES.map(function (r) { return '<button type="button" class="rchip r-' + r.toLowerCase() + '" data-r="' + r + '" aria-pressed="false">' + r + "</button>"; }).join("") +
+      '<button type="button" class="rchip keepchip" id="keepOnly" aria-pressed="false">Keep for collections</button>' +
       "</div></div>" +
       '<ul class="results" id="results"></ul><p class="count" id="count"></p></section>' +
       '<aside class="panel haul" id="haulPanel" data-spy aria-labelledby="haulTitle">' +
@@ -251,15 +271,16 @@
       '<p class="haul-keep" id="haulKeep" hidden></p>' +
       '<div class="hsum" id="hsum">' +
       '<div class="hrow"><span class="label">Fence pays</span><span class="v" id="hRange">$0</span></div>' +
+      '<p class="hrange" id="hSpan"></p>' +
       '<div class="hrow"><span class="label">Split</span><span class="stepper"><button type="button" id="cMinus" aria-label="One less person">−</button><output id="cOut">3</output><button type="button" id="cPlus" aria-label="One more person">+</button></span></div>' +
       '<div class="hrow big"><span class="label">Each gets</span><span class="v" id="hEach">$0</span></div>' +
-      '<div class="hrow"><span class="label">Count it at</span><span class="seg" id="basis" role="group" aria-label="Which price to use"><button type="button" data-b="low">Low</button><button type="button" data-b="mid">Mid</button><button type="button" data-b="high">High</button></span></div>' +
+      '<div class="hrow"><span class="label">At Notoriety</span>' + '<span class="seg lvl" role="group" aria-label="Your Notoriety level">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-lvl="' + n + '">' + n + "</button>"; }).join("") + "</span>" + "</div>" +
       "</div>" +
       '<div class="actions"><button type="button" class="btn small primary" id="logRun">Log as a run</button><button type="button" class="btn small" id="copyHaul">Copy for Discord</button><button type="button" class="btn small" id="clearHaul">Clear</button></div>' +
       '<span class="hmsg" id="hmsg" role="status"></span>' +
       "</aside></div>" +
       '<p class="src" id="sources" data-spy>Fence prices come from <a href="' + esc(src.sourceUrl) + '">ROB RUN Wiki</a> open data for game version ' + esc(src.version) + ', checked ' + esc(src.updated) + '. Unlock costs come from the <a href="https://robrungame.com/planner/">robrungame.com planner</a>. Only items with a fence price are listed. The fence pays more with higher Notoriety, so treat these as a guide.</p>';
-    ["q", "cat", "sort", "rars", "results", "count", "haulList", "haulEmpty", "haulKeep", "hsum", "hRange", "cOut", "cMinus", "cPlus", "hEach", "basis", "logRun", "copyHaul", "clearHaul", "hmsg", "haulPanel"]
+    ["q", "cat", "sort", "rars", "results", "count", "haulList", "haulEmpty", "haulKeep", "hsum", "hRange", "cOut", "cMinus", "cPlus", "hEach", "hSpan", "keepOnly", "logRun", "copyHaul", "clearHaul", "hmsg", "haulPanel"]
       .forEach(function (id) { el[id] = document.getElementById(id); });
     el.bagbar = document.getElementById("bagbar");
     el.bagbarText = document.getElementById("bagbarText");
@@ -304,12 +325,30 @@
     });
     el.cMinus.addEventListener("click", function () { haul.crew = Math.max(1, haul.crew - 1); saveHaul(); renderHaul(); });
     el.cPlus.addEventListener("click", function () { haul.crew = Math.min(12, haul.crew + 1); saveHaul(); renderHaul(); });
-    el.basis.addEventListener("click", function (e) { var b = e.target.closest("button[data-b]"); if (!b) return; haul.basis = b.getAttribute("data-b"); saveHaul(); renderHaul(); });
+    app.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-lvl]");
+      if (!b) return;
+      haul.lvl = Number(b.getAttribute("data-lvl")); saveHaul(); render(); renderHaul();
+    });
+    el.keepOnly.addEventListener("click", function () {
+      var on = this.getAttribute("aria-pressed") !== "true";
+      this.setAttribute("aria-pressed", String(on)); keepOnly = on; showAll = false; render();
+    });
     el.clearHaul.addEventListener("click", function () { haul.items = {}; saveHaul(); render(); renderHaul(); });
     el.logRun.addEventListener("click", logRun);
     el.copyHaul.addEventListener("click", copyHaul);
     el.bagbar.addEventListener("click", function () { if (window.RR) RR.scrollTo(el.haulPanel); else el.haulPanel.scrollIntoView(); });
     render(); renderHaul();
+    // Opened from a link or the site search: ?q=Gold Bar fills the search and opens an exact match
+    var qs = null;
+    try { qs = new URLSearchParams(location.search).get("q"); } catch (e) { /* old browser */ }
+    if (qs) {
+      el.q.value = qs;
+      var exact = items.filter(function (it) { return it.name.toLowerCase() === qs.toLowerCase(); });
+      if (exact.length === 1) { open = exact[0].id; justOpened = open; }
+      render();
+      return;
+    }
     try { if (window.matchMedia("(pointer: fine)").matches) el.q.focus(); } catch (e) { /* ignore */ }
   }
 
@@ -319,6 +358,7 @@
     var list = items.filter(function (it) {
       if (c && it.category !== c) return false;
       if (rarity && it.rarity !== rarity) return false;
+      if (keepOnly && !keep[it.id]) return false;
       var hay = (it.name + " " + (it.aka || "") + " " + it.category + " " + it.rarity + (keep[it.id] ? " keep collection" : "")).toLowerCase();
       return terms.every(function (t) { return hay.indexOf(t) >= 0; });
     });
@@ -338,8 +378,8 @@
       if (sc[a.id] !== sc[b.id]) return sc[a.id] - sc[b.id];
       if (s === "name") return a.name.localeCompare(b.name) || a.max - b.max;
       if (s === "rarity") return (RANK[b.rarity] || 0) - (RANK[a.rarity] || 0) || b.max - a.max;
-      if (s === "low") return a.max - b.max || a.name.localeCompare(b.name);
-      return b.max - a.max || a.name.localeCompare(b.name);
+      if (s === "low") return at(a, haul.lvl) - at(b, haul.lvl) || a.name.localeCompare(b.name);
+      return at(b, haul.lvl) - at(a, haul.lvl) || a.name.localeCompare(b.name);
     });
     var limit = showAll ? list.length : 60, shown = list.slice(0, limit);
     el.results.innerHTML = shown.map(rowHtml).join("") || '<li class="empty">Nothing matches that. Try one word, like "watch".</li>';
@@ -374,8 +414,9 @@
         (it.note ? '<p class="note">' + esc(it.note) + "</p>" : "") + (it.src ? '<p class="note">Price from ' + esc(it.src) + ".</p>" : "");
       more = '<div class="more' + (justOpened === it.id ? " anim" : "") + '">' + keepLine +
         '<div class="facts">' +
-        '<div class="fact"><span class="label">Fence (low)</span><span class="v">' + money(it.min) + "</span></div>" +
-        '<div class="fact"><span class="label">Fence (high)</span><span class="v">' + money(it.max) + "</span></div>" +
+        '<div class="fact"><span class="label">Notoriety 1</span><span class="v">' + money(it.min) + "</span></div>" +
+        (haul.lvl > 1 && haul.lvl < 5 ? '<div class="fact"><span class="label">Notoriety ' + haul.lvl + '</span><span class="v">' + money(at(it, haul.lvl)) + "</span></div>" : "") +
+        '<div class="fact"><span class="label">Notoriety 5</span><span class="v">' + money(it.max) + "</span></div>" +
         '<div class="fact"><span class="label">Rarity</span><span class="v rar">' + esc(it.rarity || "–") + "</span></div>" +
         '<div class="fact"><span class="label">Type</span><span class="v">' + esc(it.category) + "</span></div>" +
         "</div>" + shipLine + extra +
@@ -383,17 +424,16 @@
          (it.src ? "" : '<a href="' + esc(src.itemUrl.replace("{id}", encodeURIComponent(it.id))) + '" target="_blank" rel="noopener">Full page on ROB RUN Wiki</a>') + "</div></div>";
     }
     return '<li class="' + rc(it) + '"><div class="row">' +
-      '<button type="button" class="open" data-open="' + esc(it.id) + '" aria-expanded="' + isOpen + '">' +
+      '<button type="button" class="open" data-open="' + esc(it.id) + '" aria-expanded="' + isOpen + '">' + tileOf(it) +
       '<div><div class="nm">' + esc(it.name) + '</div><div class="meta"><span class="rar">' + esc(it.rarity || "–") + "</span><span>" + esc(it.category) + "</span>" + (keep[it.id] ? '<span class="keep" title="Needed for ' + esc(keep[it.id].map(function (k) { return k.label; }).join(", ")) + '">Keep for collections</span>' : "") + (ships[it.id] ? '<span class="unl">In the unlock tree</span>' : "") + (it.new ? '<span class="isnew">New Dec 18</span>' : "") + "</div></div>" +
-      '<div class="price"><span class="hi">' + money(it.max) + '</span><span class="lo">from ' + money(it.min) + "</span></div></button>" +
+      '<div class="price"><span class="hi">' + money(at(it, haul.lvl)) + '</span><span class="lo">' + (haul.lvl === 1 ? "up to " + money(it.max) + " at 5" : money(it.min) + " at Notoriety 1") + "</span></div></button>" +
       '<button type="button" class="add' + (inHaul ? " in" : "") + '" data-add="' + esc(it.id) + '" aria-label="Add ' + esc(it.name) + ' to haul">' + (inHaul ? "×" + inHaul : "+") + "</button>" +
       "</div>" + more + "</li>";
   }
 
   function haulTotals() {
-    var lo = 0, hi = 0, count = 0;
-    Object.keys(haul.items).forEach(function (id) { var it = byId[id], q = haul.items[id]; if (!it) return; lo += it.min * q; hi += it.max * q; count += q; });
-    var pick = haul.basis === "low" ? lo : haul.basis === "high" ? hi : (lo + hi) / 2;
+    var lo = 0, hi = 0, count = 0, pick = 0;
+    Object.keys(haul.items).forEach(function (id) { var it = byId[id], q = haul.items[id]; if (!it) return; lo += it.min * q; hi += it.max * q; pick += at(it, haul.lvl) * q; count += q; });
     return { lo: lo, hi: hi, count: count, pick: pick };
   }
 
@@ -401,7 +441,7 @@
     var ids = Object.keys(haul.items);
     el.haulList.innerHTML = ids.map(function (id) {
       var it = byId[id], q = haul.items[id];
-      return '<li class="' + rc(it) + '"><span><span class="hn">' + esc(it.name) + (keep[id] ? ' <span class="keep">Keep</span>' : "") + '</span><span class="hv">' + money(it.min * q) + "–" + money(it.max * q) + "</span></span>" +
+      return '<li class="' + rc(it) + '">' + tileOf(it, "sm") + '<span class="hcol"><span class="hn">' + esc(it.name) + (keep[id] ? ' <span class="keep">Keep</span>' : "") + '</span><span class="hv">' + money(at(it, haul.lvl) * q) + (q > 1 ? " for " + q : "") + "</span></span>" +
         '<span class="qty"><button type="button" data-id="' + esc(id) + '" data-q="-1" aria-label="One less">−</button><input type="text" inputmode="numeric" value="' + q + '" data-id="' + esc(id) + '" aria-label="How many ' + esc(it.name) + '"><button type="button" data-id="' + esc(id) + '" data-q="1" aria-label="One more">+</button></span>' +
         '<button type="button" class="x" data-id="' + esc(id) + '" data-q="0" aria-label="Remove ' + esc(it.name) + '">×</button></li>';
     }).join("");
@@ -411,11 +451,12 @@
     if (keeps.length) el.haulKeep.innerHTML = "<b>Hold on.</b> " + (keeps.length === 1 ? esc(byId[keeps[0]].name) + " is" : keeps.length + " of these are") +
       ' needed for collection sets, which pay far more as a crate. <a href="../collections/#keep">Check the keep list</a>';
     el.haulEmpty.hidden = !!ids.length;
-    el.hRange.textContent = t.count ? money(t.lo) + " – " + money(t.hi) : "$0";
+    el.hRange.textContent = money(t.pick);
+    el.hSpan.textContent = t.count ? "Between " + money(t.lo) + " at Notoriety 1 and " + money(t.hi) + " at 5." : "";
     el.cOut.textContent = String(haul.crew);
     el.cMinus.disabled = haul.crew <= 1; el.cPlus.disabled = haul.crew >= 12;
     el.hEach.textContent = money(t.pick / haul.crew);
-    [].forEach.call(el.basis.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-b") === haul.basis)); });
+    [].forEach.call(app.querySelectorAll("button[data-lvl]"), function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-lvl")) === haul.lvl)); });
     el.logRun.disabled = !t.count; el.copyHaul.disabled = !t.count; el.clearHaul.disabled = !t.count;
     el.bagbar.classList.toggle("show", !!t.count);
     document.body.classList.toggle("has-bag", !!t.count);
@@ -446,9 +487,9 @@
   function copyHaul() {
     var t = haulTotals();
     var lines = ["**ROB RUN haul** (" + t.count + (t.count === 1 ? " item" : " items") + ")"];
-    Object.keys(haul.items).forEach(function (id) { var it = byId[id]; lines.push("• " + haul.items[id] + "× " + it.name + " (" + money(it.min) + "–" + money(it.max) + ")"); });
-    lines.push("Fence pays: " + money(t.lo) + " – " + money(t.hi));
-    lines.push("Split " + haul.crew + " ways: " + money(t.lo / haul.crew) + " – " + money(t.hi / haul.crew) + " each");
+    Object.keys(haul.items).forEach(function (id) { var it = byId[id]; lines.push("• " + haul.items[id] + "× " + it.name + " (" + money(at(it, haul.lvl)) + ")"); });
+    lines.push("Fence pays " + money(t.pick) + " at Notoriety " + haul.lvl);
+    lines.push("Split " + haul.crew + " ways: " + money(t.pick / haul.crew) + " each");
     var text = lines.join("\n");
     function done(m) { if (window.RR) { RR.toast(m); return; } el.hmsg.textContent = m; setTimeout(function () { if (el.hmsg.textContent === m) el.hmsg.textContent = ""; }, 3000); }
     try { navigator.clipboard.writeText(text).then(function () { done("Copied. Paste it in Discord."); }, function () { done("Couldn't copy here."); }); }

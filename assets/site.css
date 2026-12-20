@@ -684,3 +684,58 @@ details.acc[open] > summary .chev { transform: rotate(180deg); color: var(--sodi
 
 .r-common { --rc: var(--r-common); } .r-uncommon { --rc: var(--r-uncommon); } .r-epic { --rc: var(--r-epic); }
 .r-legendary { --rc: var(--r-legendary); } .r-exotic { --rc: var(--r-exotic); }
+
+/* Item slot: an inventory-style tile tinted by rarity, with a hand-drawn icon */
+.itile {
+  display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 10px;
+  color: var(--rc, var(--r-common));
+  background: var(--pier-2);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.07), transparent 55%), color-mix(in srgb, var(--rc, var(--r-common)) 12%, var(--pier-2));
+  border: 1px solid color-mix(in srgb, var(--rc, var(--r-common)) 34%, var(--rope));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+.itile svg { width: 24px; height: 24px; }
+.itile.sm { width: 30px; height: 30px; border-radius: 8px; }
+.itile.sm svg { width: 18px; height: 18px; }
+.itile.lg { width: 56px; height: 56px; border-radius: 13px; }
+.itile.lg svg { width: 32px; height: 32px; }
+
+/* ---------- Site search ---------- */
+.nav-search {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; margin-left: 10px; padding: 0 10px 0 12px;
+  border: 1px solid var(--rope); border-radius: 999px; background: var(--pier); color: var(--smoke);
+  font: 500 14px/1 var(--font-body); cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.nav-search svg { width: 16px; height: 16px; }
+.nav-search:hover { color: var(--receipt); border-color: var(--smoke); }
+.nav-search kbd, .find-box kbd {
+  padding: 2px 6px; border: 1px solid var(--rope); border-bottom-width: 2px; border-radius: 5px;
+  font: 600 11.5px/1.2 var(--font-body); color: var(--smoke); background: var(--pier-2);
+}
+.finder { width: min(640px, calc(100vw - 24px)); padding: 0; margin-top: 10vh; align-self: start; overflow: hidden; }
+.finder[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(70vh, 640px); }
+.find-box { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--rope); }
+.find-box svg { width: 19px; height: 19px; color: var(--smoke); flex: none; }
+.find-box input { flex: 1; height: 58px; border: 0; background: transparent; font-size: 17px; padding: 0; box-shadow: none; }
+.find-box input:focus { outline: none; box-shadow: none; }
+.find-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.find-list li[role=option] a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 9px 10px; border-radius: var(--r-md); color: var(--receipt); text-decoration: none;
+}
+.find-list li[aria-selected="true"] a { background: var(--pier-2); box-shadow: inset 3px 0 0 var(--sodium); }
+.find-list li a:hover { background: var(--pier-2); }
+.find-ic { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--rope); color: var(--smoke); }
+.find-ic svg { width: 15px; height: 15px; }
+.find-txt { min-width: 0; }
+.find-n { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-s { display: block; font-size: 13px; color: var(--smoke); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-t { font-size: 12px; font-weight: 600; color: var(--smoke); border: 1px solid var(--rope); border-radius: 6px; padding: 2px 7px; }
+.find-empty { padding: 18px 12px; color: var(--smoke); }
+@media (max-width: 760px) {
+  .nav-search { margin-left: auto; width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .nav-search span, .nav-search kbd { display: none; }
+  .finder { margin-top: 12px; }
+  .find-box kbd { display: none; }
+  .find-t { display: none; }
+}
