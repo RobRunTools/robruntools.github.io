@@ -8,16 +8,16 @@
 <meta property="og:title" content="ROB RUN weapon and car stats">
 <meta property="og:description" content="Compare guns and cars: damage, fire rate, damage per second, speed, handling and unlock cost.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="../assets/favicon-32.png?v=565df53f" sizes="32x32" type="image/png">
-<link rel="icon" href="../assets/logo-192.png?v=565df53f" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=565df53f">
+<link rel="icon" href="../assets/favicon-32.png?v=a45d6924" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=a45d6924" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=a45d6924">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=565df53f">
-<script src="../assets/site.js?v=565df53f"></script>
-<script src="../assets/icons.js?v=565df53f"></script>
+<link rel="stylesheet" href="../assets/site.css?v=a45d6924">
+<script src="../assets/site.js?v=a45d6924"></script>
+<script src="../assets/icons.js?v=a45d6924"></script>
 <style>
 .tools-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; padding: 16px 20px; border-bottom: 1px solid var(--rope); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -35,6 +35,10 @@
 .wtable th button[aria-sort]::after { content: "↓"; color: var(--sodium); }
 .wtable th button[aria-sort="ascending"]::after { content: "↑"; }
 .wtable tbody tr { cursor: pointer; }
+.wtable td { transition: background-color 160ms ease, box-shadow 160ms ease; }
+.wtable tbody tr:focus-visible { outline: none; }
+.wtable tbody tr:focus-visible td { background: var(--pier-2); }
+.wtable tbody tr:focus-visible td:first-child { box-shadow: inset 3px 0 0 var(--sodium); }
 .wtable tbody tr:hover td:first-child { background: var(--pier-2); }
 .wtable tbody tr.on td { background: var(--sodium-soft); }
 .wtable tbody tr.on td:first-child { background: color-mix(in srgb, var(--sodium) 15%, var(--pier)); box-shadow: inset 3px 0 0 var(--sodium); }
@@ -62,7 +66,7 @@ td.hot { color: var(--sodium); font-weight: 600; }
 .ctable td:first-child, .ctable th:first-child { text-align: left; }
 .ctable .meter { display: grid; grid-template-columns: 34px minmax(70px, 1fr); align-items: center; gap: 8px; min-width: 130px; }
 .ctable .meter .bar { height: 8px; }
-.ctable .meter .bar i { background: var(--sodium); }
+.ctable .meter .bar i { background: var(--sodium); transition: width 700ms var(--ease); }
 .ctable td.how { color: var(--smoke); font-size: 14px; }
 .src { margin: 0; font-size: 14px; color: var(--smoke); max-width: 92ch; }
 .note { margin: 0; padding: 14px 20px; font-size: 14px; color: var(--smoke); border-top: 1px solid var(--rope); }
@@ -82,7 +86,7 @@ td.hot { color: var(--sodium); font-weight: 600; }
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=565df53f" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=a45d6924" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
@@ -109,7 +113,7 @@ td.hot { color: var(--sodium); font-weight: 600; }
     <a href="#src">Where the numbers come from</a>
   </nav>
 
-  <div id="app" style="display:grid;gap:20px;grid-template-columns:minmax(0,1fr)"><p class="empty">Loading...</p></div>
+  <div id="app" class="mount" style="display:grid;gap:20px;grid-template-columns:minmax(0,1fr)"><p class="empty">Loading...</p></div>
 </main>
 
 <footer class="foot">
@@ -306,6 +310,7 @@ td.hot { color: var(--sodium); font-weight: 600; }
   ];
   function renderCompare() {
     var picks = state.pick.map(function (id) { return byId[id]; });
+    nextBars = {};
     $("cCount").textContent = picks.length + " of 3";
     if (!picks.length) { $("cmp").innerHTML = '<p class="cmp-empty">Tap guns in the table above to line them up here. Green marks the best of the bunch on each line.</p>'; return; }
     var html = '<div class="cmp" style="--n:' + picks.length + '"><div class="hd"></div>' +
@@ -319,11 +324,22 @@ td.hot { color: var(--sodium); font-weight: 600; }
       html += '<div class="lab">' + r.label + "</div>" + picks.map(function (w, i) {
         var v = vals[i], isBest = best !== null && !allSame && v === best;
         var pct = v == null || !top ? 0 : Math.max(3, Math.round((r.low ? (v ? Math.min(1, Math.min.apply(null, all.filter(function (x) { return x > 0; })) / v) : 1) : v / top) * 100));
-        return '<div class="val' + (isBest ? " best" : "") + '"><span>' + esc(r.f(w)) + "</span>" + (r.nobar || v == null ? "" : '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>') + "</div>";
+        var key = r.k + "|" + w.id, from = prevBars[key] != null ? prevBars[key] : 0;
+        nextBars[key] = pct;
+        return '<div class="val' + (isBest ? " best" : "") + '"><span>' + esc(r.f(w)) + "</span>" + (r.nobar || v == null ? "" : '<span class="bar" aria-hidden="true"><i data-w="' + pct + '" style="width:' + from + '%"></i></span>') + "</div>";
       }).join("");
     });
     html += "</div>" + '<div class="cmp-acts"><button type="button" class="btn small" data-act="copy">Copy for Discord</button><button type="button" class="btn small ghost" data-act="link">Copy link</button><button type="button" class="btn small ghost" data-act="clear">Clear</button></div>';
     $("cmp").innerHTML = html;
+    prevBars = nextBars;
+    grow($("cmp"));
+  }
+  var prevBars = {}, nextBars = {};
+  // Let the browser paint the starting width, then slide each bar to its value
+  function grow(root) {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      [].forEach.call(root.querySelectorAll(".bar i[data-w]"), function (i) { i.style.width = i.getAttribute("data-w") + "%"; });
+    }); });
   }
   function discord() {
     var picks = state.pick.map(function (id) { return byId[id]; });
@@ -336,7 +352,7 @@ td.hot { color: var(--sodium); font-weight: 600; }
   }
 
   function renderCars() {
-    function meter(v) { return '<span class="meter"><b>' + v + '</b><span class="bar" aria-hidden="true"><i style="width:' + v + '%"></i></span></span>'; }
+    function meter(v) { return '<span class="meter"><b>' + v + '</b><span class="bar" aria-hidden="true"><i data-w="' + v + '" style="width:0%"></i></span></span>'; }
     var cars = G.cars.slice().sort(function (a, b) { return (a.how ? 1 : 0) - (b.how ? 1 : 0) || b.speed - a.speed; });
     $("cBody").innerHTML = cars.map(function (c) {
       var s = SHIP[c.id];
@@ -346,6 +362,11 @@ td.hot { color: var(--sodium); font-weight: 600; }
         (s ? "<td>" + short(s.unlock) + "</td><td>" + short(s.buy) + "</td><td>" + (ITEM[c.id] ? short(ITEM[c.id].min) + "–" + short(ITEM[c.id].max).replace("$", "") : short(s.buy * 0.4) + "–" + short(s.buy * 0.6).replace("$", "")) + "</td>"
            : '<td class="how" colspan="3">' + (c.how === "Police" ? "Comes with the police shift" : c.how === "Rental" ? "Rented, not owned" : "") + "</td>") + "</tr>";
     }).join("");
+    var sec = $("cars");
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); grow(sec); } }, { threshold: 0.25 });
+      io.observe(sec);
+    } else grow(sec);
   }
 })();
 </script>

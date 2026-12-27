@@ -926,10 +926,19 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
     b.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
     document.body.appendChild(b);
-    var on = false;
+    // On phones it floats over the right-hand + buttons, so there it only shows while you're
+    // scrolling back up and tucks away again after a moment.
+    var on = false, lastY = window.pageYOffset, idle = null, phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+    function set(show) { if (show !== on) { on = show; b.classList.toggle("show", show); } }
     function check() {
-      var show = window.pageYOffset > Math.max(700, window.innerHeight * 0.9);
-      if (show !== on) { on = show; b.classList.toggle("show", show); }
+      var y = window.pageYOffset, past = y > Math.max(700, window.innerHeight * 0.9);
+      if (!(phone && phone.matches)) set(past);
+      else if (!past) set(false);
+      else if (y < lastY - 6) set(true);
+      else if (y > lastY + 6) set(false);
+      lastY = y;
+      clearTimeout(idle);
+      if (on && phone && phone.matches) idle = setTimeout(function () { set(false); }, 2200);
     }
     window.addEventListener("scroll", check, { passive: true });
     check();
