@@ -8,16 +8,16 @@
 <meta property="og:title" content="ROB RUN Tools">
 <meta property="og:description" content="Split the take with your crew, plan your unlocks and check what the fence pays.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="assets/favicon-32.png?v=1fec50e5" sizes="32x32" type="image/png">
-<link rel="icon" href="assets/logo-192.png?v=1fec50e5" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=1fec50e5">
+<link rel="icon" href="assets/favicon-32.png?v=565df53f" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-192.png?v=565df53f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=565df53f">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=1fec50e5">
-<script src="assets/site.js?v=1fec50e5"></script>
-<script src="assets/icons.js?v=1fec50e5"></script>
+<link rel="stylesheet" href="assets/site.css?v=565df53f">
+<script src="assets/site.js?v=565df53f"></script>
+<script src="assets/icons.js?v=565df53f"></script>
 <style>
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 40px; padding: 8px 0 4px; }
 .hero-text { display: grid; gap: 18px; }
@@ -74,6 +74,27 @@
 .sen-msg { margin: 2px 0 0; font-weight: 500; }
 .sen-note { margin: 0; color: var(--smoke); font-size: 13.5px; }
 
+/* Clan conflicts */
+.conf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 16px 22px; border-bottom: 1px solid var(--rope); }
+.conf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.conf-cell { display: grid; gap: 6px; align-content: start; padding: 20px 22px; border-left: 1px solid var(--rope); min-width: 0; }
+.conf-cell:first-child { border-left: 0; }
+.conf-cell .label { font-size: 15px; }
+.conf-cell .v { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 4vw, 44px); line-height: 0.92; font-variant-numeric: tabular-nums; }
+.conf-cell .when { color: var(--receipt); font-weight: 500; }
+.conf-cell .then { color: var(--smoke); font-size: 14px; }
+.conf-cell.open .v { color: var(--cash); }
+.conf-cell.live .v { color: var(--siren); }
+.conf-note { margin: 0; padding: 12px 22px 16px; border-top: 1px solid var(--rope); color: var(--smoke); font-size: 13.5px; }
+
+/* Jail time goals (reuses the sentence layout) */
+.goal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14.5px; }
+.goal-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.goal-list li span:last-child { color: var(--smoke); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.goal-list li.tat span:first-child { color: var(--smoke); }
+.goals .toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; color: var(--receipt); cursor: pointer; grid-column: 1 / -1; }
+.goals .toggle input { width: 18px; height: 18px; }
+
 /* Tool rows */
 .tools { display: grid; overflow: hidden; }
 .tool {
@@ -108,19 +129,26 @@
   .sen-fields { grid-template-columns: minmax(0, 1fr); }
   .tool-name { font-size: 32px; }
   .tool .go { width: 40px; height: 40px; }
+  .conf-head { padding: 14px 20px; }
+  .conf-grid { grid-template-columns: minmax(0, 1fr); }
+  .conf-cell { border-left: 0; border-top: 1px solid var(--rope); padding: 16px 20px; }
+  .conf-cell:first-child { border-top: 0; }
+  .conf-note { padding: 12px 20px 14px; }
 }
 </style>
 </head>
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="./" aria-label="ROB RUN Tools home"><img class="brand-mark" src="assets/logo-96.png?v=1fec50e5" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="./" aria-label="ROB RUN Tools home"><img class="brand-mark" src="assets/logo-96.png?v=565df53f" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="./" class="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
       <a href="upgrades/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></svg><span>Unlocks</span></a>
       <a href="items/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5h8.1l8.9 8.9-8 8z"/><circle cx="8.2" cy="9.2" r="1.6"/></svg><span>Prices</span></a>
       <a href="collections/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5l-8.5-4.3z"/><path d="M3.5 7.8 12 12l8.5-4.2M12 12v8.5M7.8 5.6l8.4 4.3"/></svg><span class="lbl-l">Collections</span><span class="lbl-s">Collect</span></a>
+      <a href="base/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/><circle cx="12" cy="10.6" r="1.7"/><path d="M12 12.3v3"/></svg><span>Base</span></a>
+      <a href="gear/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2"/><circle cx="12" cy="12" r="1.1"/></svg><span>Gear</span></a>
       <a href="faq/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6"/><path d="M12 17.1v.2"/></svg><span>FAQ</span></a>
     </nav>
   </div>
@@ -133,10 +161,23 @@
       <p class="sub">Split the take with your crew, plan what to unlock next, and check what the fence pays before you sell.</p>
       <a class="news" id="news" href="faq/#changes" hidden><span class="news-tag">Latest patch</span><span class="news-text" id="newsText"></span></a>
     </div>
-    <img class="hero-logo" src="assets/logo.png?v=1fec50e5" width="250" height="250" alt="ROB RUN Tools logo: a masked runner carrying a wrench">
+    <img class="hero-logo" src="assets/logo.png?v=565df53f" width="250" height="250" alt="ROB RUN Tools logo: a masked runner carrying a wrench">
   </header>
 
   <section class="panel clock" id="clock" aria-label="Wipe clock"></section>
+
+  <section class="panel" id="conflicts" aria-labelledby="h-conf" hidden>
+    <div class="conf-head">
+      <h2 class="panel-title" id="h-conf">Clan conflicts</h2>
+      <span class="seg" role="group" aria-label="Region" id="confRegion"><button type="button" data-r="us">East US</button><button type="button" data-r="eu">EU</button></span>
+    </div>
+    <div class="conf-grid">
+      <div class="conf-cell" id="confBiz"><span class="label">Next business conflict</span><b class="v"></b><span class="when"></span><span class="then"></span></div>
+      <div class="conf-cell" id="confClaim"><span class="label">District claims</span><b class="v"></b><span class="when"></span><span class="then"></span></div>
+      <div class="conf-cell" id="confDist"><span class="label">District conflict</span><b class="v"></b><span class="when"></span><span class="then"></span></div>
+    </div>
+    <p class="conf-note" id="confNote"></p>
+  </section>
 
   <section class="panel wallet empty" id="wallet" aria-labelledby="walletLabel">
     <div class="wallet-main">
@@ -168,6 +209,28 @@
       <div class="sen-bar" aria-hidden="true"><i id="senBar"></i></div>
       <p class="sen-msg" id="senMsg">Fill in what you have and this works it out.</p>
       <p class="sen-note">Community estimate: about 1 year per $500,000 counted, capped at 40 years per server (since Dec 4) and 40 a day. Paying off Lenny's debt the first time adds 10 years on top.</p>
+    </div>
+  </section>
+
+  <section class="panel sentence goals" id="goals" aria-labelledby="h-goals">
+    <div class="sen-in">
+      <div class="sen-head">
+        <h2 class="panel-title" id="h-goals">Where your jail time gets you</h2>
+        <p class="sen-sub">Jail time never resets, and it's what unlocks the late guns, new tattoos and Seasoned servers. Put in what you have and see how many more servers it takes.</p>
+      </div>
+      <div class="sen-fields">
+        <div class="field"><label for="gNow">Jail time you have now</label><input type="text" inputmode="numeric" id="gNow" placeholder="Years, e.g. 120" autocomplete="off"></div>
+        <div class="field"><label for="gPer">Years you get each server</label><input type="text" inputmode="numeric" id="gPer" placeholder="Up to 40" autocomplete="off"><button type="button" class="linkish" id="gUseEst" hidden></button></div>
+        <div class="field" style="grid-column:1/-1"><label for="gGoal">Aiming for</label><select id="gGoal"></select></div>
+        <label class="toggle"><input type="checkbox" id="gDebt"> I haven't paid off Lenny's debt yet (it adds 10 years once)</label>
+      </div>
+    </div>
+    <div class="sen-out" aria-live="polite">
+      <span class="label" id="gLabel">Servers to go</span>
+      <div class="sen-years"><b id="gYears">–</b><span id="gUnit"></span></div>
+      <div class="sen-bar" aria-hidden="true"><i id="gBar"></i></div>
+      <p class="sen-msg" id="gMsg">Put in your jail time and this works it out.</p>
+      <ul class="goal-list" id="gList"></ul>
     </div>
   </section>
 
@@ -204,11 +267,27 @@
       </div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
+    <a class="tool" href="base/">
+      <div>
+        <div class="tool-name">Base</div>
+        <p class="tool-desc">How many Decoders it takes to get into a base, what fuses do for yours, and what a grow room makes per harvest.</p>
+        <span class="tag tool-live" id="liveBase">Raid, defend, grow</span>
+      </div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="tool" href="gear/">
+      <div>
+        <div class="tool-name">Gear</div>
+        <p class="tool-desc">Every gun and car side by side. Line up three guns head to head before you spend the unlock money.</p>
+        <span class="tag tool-live">46 guns, 11 cars</span>
+      </div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
     <a class="tool" href="faq/">
       <div>
         <div class="tool-name">FAQ</div>
-        <p class="tool-desc">Wipes, keeping your cash, what you lose when you die, where to sell, cops, and what each patch changed.</p>
-        <span class="tag tool-live">Checked December 20</span>
+        <p class="tool-desc">Wipes, keeping your cash, what you lose when you die, base raids, where to sell, cops, and what each patch changed.</p>
+        <span class="tag tool-live" id="liveFaq">Patch notes included</span>
       </div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
@@ -241,6 +320,7 @@
     $("newsText").innerHTML = "<b>" + d + ", " + m.latest.title.replace(/[<>&]/g, "") + ".</b> " + m.latest.summary.replace(/[<>&]/g, "");
     if (m.latest.link) $("news").setAttribute("href", m.latest.link);
     $("news").hidden = false;
+    $("liveFaq").textContent = "Latest patch: " + d;
   }).catch(function () { /* no news line */ });
 
   // Wipe clock and fresh-server times, ticking live
@@ -354,6 +434,135 @@
       $("liveTree").textContent = "Saving for " + (names.length === 1 ? names[0] : names.length + " things") + ": " + money(unlock + buy);
       $("liveTree").className = "tag tool-live accent";
     }).catch(function () { /* keep default */ });
+  }
+
+  function timeOf(t) { return new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function dayOf(t) { var w = RR.whenLocal(t); return w.slice(0, w.lastIndexOf(", ")); }
+  Promise.all([
+    fetch("data/base.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch("data/shipments.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  ]).then(function (res) {
+    if (window.RR && RR.whenLocal) conflicts(res[0].conflicts);
+    goals(res[0].authority, res[1].items);
+  }).catch(function () { $("goals").hidden = true; });
+
+  // Clan conflicts: business conflicts every 4 hours, district claims and fights once a day (UTC schedule from the game files)
+  function conflicts(C) {
+    var CK = "robrun-conflict-v1", saved = read(CK) || {}, region = saved.region;
+    if (region !== "eu" && region !== "us") { var w = RR.wipe && RR.wipe.get(); region = w && w.region === "eu" ? "eu" : "us"; }
+    function hm(s) { var p = String(s).split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
+    function dayStart(t) { var d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+    function win(a, b, now) { // the daily window that's on now or comes next
+      var best = null;
+      for (var k = -1; k <= 1; k++) {
+        var s = dayStart(now) + k * 864e5 + a * 6e4, e = s + (b - a) * 6e4;
+        if (e > now && (!best || s < best.s)) best = { s: s, e: e };
+      }
+      return best;
+    }
+    function cell(id, cls, v, when, then) {
+      var c = $(id); c.className = "conf-cell" + (cls ? " " + cls : "");
+      c.querySelector(".v").textContent = v; c.querySelector(".when").textContent = when; c.querySelector(".then").textContent = then;
+    }
+    function render() {
+      var now = Date.now(), off = region === "us" ? C.usDistrictOffsetHours * 60 : 0;
+      [].forEach.call(document.querySelectorAll("#confRegion button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-r") === region)); });
+      var step = C.business.everyHours * 36e5, next = dayStart(now) - 864e5 + hm(C.business.firstUTC) * 6e4;
+      while (next <= now) next += step;
+      cell("confBiz", "", RR.fmtLeft(next - now), "At " + timeOf(next) + " your time", "Then " + timeOf(next + step) + " and " + timeOf(next + 2 * step) + ". Every " + C.business.everyHours + " hours, same for both regions.");
+      var cw = win(hm(C.district.claimsUTC[0]) + off, hm(C.district.claimsUTC[1]) + off, now);
+      if (cw.s <= now) cell("confClaim", "open", "Open", "Closes in " + RR.fmtLeft(cw.e - now), "Get your claim in before " + timeOf(cw.e) + ".");
+      else cell("confClaim", "", RR.fmtLeft(cw.s - now), "Open " + RR.whenSaid(cw.s), "They stay open until " + timeOf(cw.e) + ".");
+      var dw = win(hm(C.district.startUTC[0]) + off, hm(C.district.startUTC[1]) + off, now);
+      if (dw.s <= now) cell("confDist", "live", "Now", "Starting between " + timeOf(dw.s) + " and " + timeOf(dw.e), "The district owner picks the start time.");
+      else cell("confDist", "", RR.fmtLeft(dw.s - now), dayOf(dw.s) + " between " + timeOf(dw.s) + " and " + timeOf(dw.e), "The owner picks one of four start times, 30 minutes apart.");
+    }
+    var links = C.sources.map(function (s) { return '<a href="' + s.url.replace(/"/g, "") + '">' + s.name.replace(/[<>&]/g, "") + "</a>"; });
+    $("confNote").innerHTML = "From the game's schedule as read by " + links[0] + " and " + links[1] + ". East US districts run " + C.usDistrictOffsetHours + " hours after EU, going by robrungame.com and " + links[2] + "; ROB RUN Status reads one schedule for both, so check the in-game prompt.";
+    $("confRegion").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-r]"); if (!b) return;
+      region = b.getAttribute("data-r");
+      try { localStorage.setItem(CK, JSON.stringify({ region: region })); } catch (er) { /* ignore */ }
+      render();
+    });
+    $("conflicts").hidden = false;
+    render();
+    setInterval(render, 15000);
+  }
+
+  // Jail time goals: unlocks with a jail requirement, new tattoos and Seasoned servers
+  function goals(A, ships) {
+    var names = {}, steps = [];
+    ships.forEach(function (s) { if (s.jail) names[s.name] = (names[s.name] || 0) + 1; });
+    ships.forEach(function (s) {
+      if (!s.jail) return;
+      steps.push({ y: s.jail, n: s.name + (names[s.name] > 1 ? (s.branch === "Vehicles" ? " for your car" : "") : ""), kind: "unlock", id: s.id });
+    });
+    A.tattoos.forEach(function (y) { steps.push({ y: y, n: "A new tattoo", kind: "tat" }); });
+    steps.push({ y: A.seasoned, n: "Seasoned servers", kind: "seasoned" });
+    steps.sort(function (a, b) { return a.y - b.y || (a.kind === "tat") - (b.kind === "tat"); });
+    var sel = $("gGoal");
+    sel.innerHTML = '<option value="next">The next thing it unlocks</option><option value="' + A.seasoned + '">Seasoned servers (' + A.seasoned + " years)</option>" +
+      steps.filter(function (s) { return s.kind === "unlock"; }).map(function (s) { return '<option value="' + s.y + "|" + s.id + '">' + s.n.replace(/[<>&]/g, "") + " (" + s.y + " years)</option>"; }).join("");
+    ["gNow", "gPer"].forEach(function (k) { if (typeof sen[k] === "string") $(k).value = sen[k]; });
+    if (sen.gGoal && [].some.call(sel.options, function (o) { return o.value === sen.gGoal; })) sel.value = sen.gGoal;
+    $("gDebt").checked = !!sen.gDebt;
+    function num(v, max) { var n = parseInt(String(v).replace(/[^\d]/g, ""), 10); return isFinite(n) ? Math.min(n, max) : null; }
+    function calc() {
+      sen.gNow = $("gNow").value.trim(); sen.gPer = $("gPer").value.trim(); sen.gGoal = sel.value; sen.gDebt = $("gDebt").checked;
+      try { localStorage.setItem(SKEY, JSON.stringify(sen)); } catch (e) { /* ignore */ }
+      var est = lastYears || 0, use = $("gUseEst");
+      use.hidden = !(est > 0) || String(est) === $("gPer").value.trim();
+      use.textContent = "Use my estimate (" + est + " years)";
+      var now = num($("gNow").value, 100000), per = num($("gPer").value, A.perServer);
+      var list = $("gList");
+      if (now === null) {
+        $("gYears").textContent = "–"; $("gUnit").textContent = ""; $("gBar").style.width = "0";
+        $("gMsg").textContent = "Put in your jail time and this works it out.";
+        list.innerHTML = ""; return;
+      }
+      var goal, label;
+      if (sel.value === "next") {
+        var nx = steps.filter(function (s) { return s.y > now && s.kind !== "tat"; })[0];
+        goal = nx ? nx.y : null; label = nx ? nx.n : "";
+      } else {
+        goal = parseInt(sel.value, 10);
+        label = sel.value.indexOf("|") > 0 ? steps.filter(function (s) { return s.id === sel.value.split("|")[1]; })[0].n : "Seasoned servers";
+      }
+      if (goal === null) {
+        $("gYears").textContent = "0"; $("gUnit").textContent = "to go"; $("gBar").style.width = "100%";
+        $("gMsg").textContent = "You've got every jail-time unlock there is.";
+        list.innerHTML = ""; return;
+      }
+      var need = goal - now, bonus = $("gDebt").checked ? A.lennyDebt : 0, servers = 0;
+      if (need > 0 && per) servers = need <= per + bonus ? 1 : 1 + Math.ceil((need - per - bonus) / per);
+      $("gBar").style.width = Math.max(0, Math.min(100, now / goal * 100)) + "%";
+      if (need <= 0) {
+        $("gYears").textContent = "0"; $("gUnit").textContent = "servers to go";
+        $("gMsg").textContent = "You're already past " + label + ".";
+      } else if (!per) {
+        $("gYears").textContent = String(need); $("gUnit").textContent = need === 1 ? "year to go" : "years to go";
+        $("gMsg").textContent = "Put in how many years you get each server to see how many servers that is. The estimate above can fill it in.";
+      } else {
+        var shown = $("gYears").textContent;
+        $("gYears").textContent = String(servers); $("gUnit").textContent = servers === 1 ? "more server" : "more servers";
+        if (shown !== String(servers) && window.RR) RR.tick($("gYears"));
+        $("gMsg").textContent = need + " years to " + label + ". At " + per + " a server" + (bonus ? " plus Lenny's 10" : "") + ", that's about " + servers + (servers === 1 ? " week" : " weeks") + " if you play each server to its raid.";
+      }
+      var ahead = steps.filter(function (s) { return s.y > now && s.y <= Math.max(goal, now); });
+      if (need <= 0) ahead = steps.filter(function (s) { return s.y > now; }).slice(0, 4);
+      var more = ahead.length > 7 ? ahead.length - 7 : 0;
+      list.innerHTML = ahead.slice(0, 7).map(function (s) {
+        var at = s.y - now, k = per ? (at <= per + bonus ? 1 : 1 + Math.ceil((at - per - bonus) / per)) : 0;
+        return '<li class="' + (s.kind === "tat" ? "tat" : "") + '"><span>' + s.n.replace(/[<>&]/g, "") + " at " + s.y + "</span><span>" + (k ? (k === 1 ? "next server" : "server " + k) : s.y - now + " yrs away") + "</span></li>";
+      }).join("") + (more ? '<li class="tat"><span>And ' + more + " more on the way</span><span></span></li>" : "");
+    }
+    ["gNow", "gPer"].forEach(function (k) { $(k).addEventListener("input", function () { this.value = this.value.replace(/[^\d]/g, "").slice(0, 5); calc(); }); });
+    sel.addEventListener("change", calc);
+    $("gDebt").addEventListener("change", calc);
+    $("gUseEst").addEventListener("click", function () { $("gPer").value = String(lastYears || ""); calc(); if (window.RR) RR.flash($("gPer")); });
+    Object.keys(senIds).forEach(function (k) { $(senIds[k]).addEventListener("input", calc); });
+    calc();
   }
 })();
 </script>

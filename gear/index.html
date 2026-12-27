@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gear – ROB RUN Tools</title>
+<meta name="description" content="Every ROB RUN gun and car side by side: damage, fire rate, damage per second, speed, handling and what each costs to unlock.">
+<meta property="og:title" content="ROB RUN weapon and car stats">
+<meta property="og:description" content="Compare guns and cars: damage, fire rate, damage per second, speed, handling and unlock cost.">
+<meta name="theme-color" content="#12212c">
+<link rel="icon" href="../assets/favicon-32.png?v=565df53f" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=565df53f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=565df53f">
+<meta property="og:image" content="https://robruntools.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=565df53f">
+<script src="../assets/site.js?v=565df53f"></script>
+<script src="../assets/icons.js?v=565df53f"></script>
+<style>
+.tools-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; padding: 16px 20px; border-bottom: 1px solid var(--rope); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 34px; padding: 0 13px; border: 1px solid var(--rope); border-radius: 999px; background: transparent; color: var(--smoke); font: 500 14px/1 var(--font-body); cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease; }
+.chip:hover { color: var(--receipt); border-color: var(--smoke); }
+.chip[aria-pressed="true"] { background: var(--sodium); border-color: var(--sodium); color: var(--on-sodium); }
+.tools-row .field { min-width: 200px; }
+.tools-row .spacer { flex: 1; }
+.hint-row { margin: 0; padding: 12px 20px 0; font-size: 14px; color: var(--smoke); }
+
+.wtable th, .wtable td { padding: 10px 12px; }
+.wtable th:first-child, .wtable td:first-child { text-align: left; position: sticky; left: 0; z-index: 1; background: var(--pier); }
+.wtable th button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.wtable th button:hover, .wtable th button[aria-sort] { color: var(--receipt); }
+.wtable th button[aria-sort]::after { content: "↓"; color: var(--sodium); }
+.wtable th button[aria-sort="ascending"]::after { content: "↑"; }
+.wtable tbody tr { cursor: pointer; }
+.wtable tbody tr:hover td:first-child { background: var(--pier-2); }
+.wtable tbody tr.on td { background: var(--sodium-soft); }
+.wtable tbody tr.on td:first-child { background: color-mix(in srgb, var(--sodium) 15%, var(--pier)); box-shadow: inset 3px 0 0 var(--sodium); }
+.wname { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.wname b { display: block; font-weight: 600; }
+.wname small { display: block; font-size: 12.5px; color: var(--smoke); }
+.pel { color: var(--smoke); font-size: 13px; }
+td.dim { color: var(--smoke); }
+td.hot { color: var(--sodium); font-weight: 600; }
+
+.cmp-empty { margin: 0; padding: 20px; color: var(--smoke); }
+.cmp { display: grid; grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)); }
+.cmp > div { padding: 10px 14px; border-top: 1px solid var(--rope); min-width: 0; }
+.cmp .hd { border-top: 0; padding-top: 16px; padding-bottom: 14px; display: grid; gap: 8px; align-content: start; }
+.cmp .hd b { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1; }
+.cmp .hd .linkish { font-size: 13px; justify-self: start; }
+.cmp .lab { color: var(--smoke); font-size: 14px; display: flex; align-items: center; }
+.cmp .val { display: grid; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cmp .val.best { color: var(--cash); }
+.bar { height: 6px; border-radius: 99px; background: var(--pier-3); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--smoke); transition: width 400ms var(--ease); }
+.val.best .bar i { background: var(--cash); }
+.cmp-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--rope); }
+
+.ctable td:first-child, .ctable th:first-child { text-align: left; }
+.ctable .meter { display: grid; grid-template-columns: 34px minmax(70px, 1fr); align-items: center; gap: 8px; min-width: 130px; }
+.ctable .meter .bar { height: 8px; }
+.ctable .meter .bar i { background: var(--sodium); }
+.ctable td.how { color: var(--smoke); font-size: 14px; }
+.src { margin: 0; font-size: 14px; color: var(--smoke); max-width: 92ch; }
+.note { margin: 0; padding: 14px 20px; font-size: 14px; color: var(--smoke); border-top: 1px solid var(--rope); }
+.empty { color: var(--smoke); }
+
+@media (max-width: 760px) {
+  .tools-row { padding: 14px 16px; }
+  .hint-row { padding: 10px 16px 0; }
+  .cmp { grid-template-columns: 112px repeat(var(--n), minmax(0, 1fr)); font-size: 14px; }
+  .cmp > div { padding: 9px 10px; }
+  .cmp .hd b { font-size: 21px; }
+  .wname { min-width: 150px; }
+  .wname .itile { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=565df53f" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
+      <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
+      <a href="../upgrades/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></svg><span>Unlocks</span></a>
+      <a href="../items/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5h8.1l8.9 8.9-8 8z"/><circle cx="8.2" cy="9.2" r="1.6"/></svg><span>Prices</span></a>
+      <a href="../collections/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5l-8.5-4.3z"/><path d="M3.5 7.8 12 12l8.5-4.2M12 12v8.5M7.8 5.6l8.4 4.3"/></svg><span class="lbl-l">Collections</span><span class="lbl-s">Collect</span></a>
+      <a href="../base/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/><circle cx="12" cy="10.6" r="1.7"/><path d="M12 12.3v3"/></svg><span>Base</span></a>
+      <a href="../gear/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2"/><circle cx="12" cy="12" r="1.1"/></svg><span>Gear</span></a>
+      <a href="../faq/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6"/><path d="M12 17.1v.2"/></svg><span>FAQ</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <header class="page-head">
+    <h1>Gear</h1>
+    <p class="sub">Every gun and car side by side. Tap up to three guns to put them head to head before you spend the unlock money.</p>
+  </header>
+
+  <nav class="jump" aria-label="On this page">
+    <a href="#weapons">Guns</a>
+    <a href="#compare">Head to head</a>
+    <a href="#cars">Cars</a>
+    <a href="#src">Where the numbers come from</a>
+  </nav>
+
+  <div id="app" style="display:grid;gap:20px;grid-template-columns:minmax(0,1fr)"><p class="empty">Loading...</p></div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p>Stats are a guide. If the game feels different, trust the game.</p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked <span data-checked>December 26, 2026</span>. <a href="../faq/#sources">Sources</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "robrun-gear-v1";
+  var app = document.getElementById("app");
+  var fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function money(n) { return n > 0 ? "$" + fmt.format(Math.round(n)) : "Free"; }
+  function short(n) {
+    if (!(n > 0)) return "Free";
+    if (n >= 1e6) return "$" + (Math.round(n / 1e5) / 10).toString().replace(/\.0$/, "") + "M";
+    if (n >= 1e3) return "$" + (Math.round(n / 100) / 10).toString().replace(/\.0$/, "") + "k";
+    return "$" + n;
+  }
+  function one(n) { return (Math.round(n * 10) / 10).toString(); }
+
+  var G, SHIP = {}, ITEM = {}, W = [], byId = {}, state = { tree: "", sort: "dps", dir: -1, pick: [] };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { if (typeof sv.tree === "string") state.tree = sv.tree; if (sv.sort) state.sort = sv.sort; if (sv.dir === 1 || sv.dir === -1) state.dir = sv.dir; if (Array.isArray(sv.pick)) state.pick = sv.pick.slice(0, 3); } } catch (e) { /* ignore */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+
+  Promise.all([
+    fetch("../data/gear.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch("../data/shipments.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { items: [] }; }),
+    fetch("../data/items.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { items: [] }; }).catch(function () { return { items: [] }; })
+  ]).then(function (res) {
+    G = res[0];
+    res[1].items.forEach(function (s) { SHIP[s.id] = s; });
+    res[2].items.forEach(function (i) { ITEM[i.id] = i; });
+    var rootTree = {}; G.trees.forEach(function (t) { rootTree[t.root] = t; });
+    W = G.weapons.map(function (w) {
+      var s = SHIP[w.id], p = w.pellets || 1, shot = 60 / w.rpm;
+      var root = s; var seen = {};
+      while (root && root.after && SHIP[root.after] && !seen[root.id]) { seen[root.id] = 1; root = SHIP[root.after]; }
+      var tree = root && rootTree[root.id] ? rootTree[root.id].id : "none";
+      var it = ITEM[w.id] || ITEM[w.id.replace(/_m\d$/, "_m1")] || null;
+      var o = {
+        id: w.id, name: w.name, body: w.body, head: w.head, pellets: p, rpm: w.rpm, mag: w.mag, reload: w.reload, shells: !!w.shells,
+        burst: w.body * p / shot, magDmg: w.body * p * w.mag,
+        unlock: s ? s.unlock : null, price: s ? s.buy : w.value, tier: s ? s.tier : null, settlement: s ? s.settlement : 0, jail: s ? s.jail : 0,
+        tree: tree, rarity: it ? it.rarity : "Common", fence: ITEM[w.id] ? [ITEM[w.id].min, ITEM[w.id].max] : null
+      };
+      o.dps = o.magDmg / (w.mag * shot + w.reload);
+      o.empty = w.mag * shot;
+      return o;
+    });
+    W.forEach(function (w) { byId[w.id] = w; });
+    var shared = null;
+    try { shared = new URLSearchParams(location.search).get("w"); } catch (e) { /* ignore */ }
+    if (shared) {
+      var ids = shared.split(",").filter(function (id) { return byId[id]; }).slice(0, 3);
+      if (ids.length) { state.pick = ids; save(); }
+      try { var u = new URL(location.href); u.searchParams.delete("w"); history.replaceState(null, "", u.pathname + u.search + (u.hash || "#compare")); } catch (e) { /* ignore */ }
+    }
+    state.pick = state.pick.filter(function (id) { return byId[id]; });
+    mount();
+    if (shared && window.RR) setTimeout(function () { RR.scrollTo($("compare")); }, 80);
+  }).catch(function (e) {
+    app.innerHTML = '<p class="empty">Couldn\'t load the stats. Refresh to try again.</p>';
+    if (window.console) console.error(e);
+  });
+
+  var COLS = [
+    { k: "name", label: "Gun", num: false },
+    { k: "body", label: "Damage" },
+    { k: "rpm", label: "Fire rate" },
+    { k: "mag", label: "Mag" },
+    { k: "reload", label: "Reload", low: true },
+    { k: "burst", label: "Damage/sec" },
+    { k: "dps", label: "With reloads" },
+    { k: "unlock", label: "Unlock", low: true },
+    { k: "price", label: "Black Market", low: true }
+  ];
+
+  function mount() {
+    app.innerHTML =
+      '<section class="panel" id="weapons" data-spy aria-labelledby="wTitle">' +
+        '<div class="panel-head"><h2 class="panel-title" id="wTitle">Guns</h2><span class="tag" id="wCount"></span></div>' +
+        '<div class="tools-row"><div class="chips" id="trees" role="group" aria-label="Which guns"><button type="button" class="chip" data-tree="">All</button>' +
+          G.trees.map(function (t) { return '<button type="button" class="chip" data-tree="' + t.id + '">' + esc(t.name) + "</button>"; }).join("") +
+          '<button type="button" class="chip" data-tree="none">Not in the tree</button></div></div>' +
+        '<p class="hint-row">Tap a gun to add it to the head to head. Damage is per bullet to the body, with the headshot number after it. Shotguns fire 8 pellets and the per-second numbers count all of them hitting.</p>' +
+        '<div class="table-wrap"><table class="wtable"><thead><tr>' +
+          COLS.map(function (c) { return "<th" + (c.num === false ? "" : ' scope="col"') + '><button type="button" data-sort="' + c.k + '">' + c.label + "</button></th>"; }).join("") +
+        '</tr></thead><tbody id="wBody"></tbody></table></div>' +
+      "</section>" +
+      '<section class="panel" id="compare" data-spy aria-labelledby="cTitle">' +
+        '<div class="panel-head"><h2 class="panel-title" id="cTitle">Head to head</h2><span class="tag" id="cCount"></span></div>' +
+        '<div id="cmp"></div>' +
+      "</section>" +
+      '<section class="panel" id="cars" data-spy aria-labelledby="carTitle">' +
+        '<div class="panel-head"><h2 class="panel-title" id="carTitle">Cars</h2><span class="tag">0 to 100, no parts fitted</span></div>' +
+        '<div class="table-wrap"><table class="ctable"><thead><tr><th scope="col">Car</th><th scope="col">Speed</th><th scope="col">Acceleration</th><th scope="col">Handling</th><th scope="col">Unlock</th><th scope="col">Buy</th><th scope="col">Fence pays</th></tr></thead><tbody id="cBody"></tbody></table></div>' +
+        '<p class="note">Parts in the Vehicles branch of the <a href="../upgrades/#royal-e">unlock tree</a> (ECU, turbo, intercooler, steering, trunk space) push these numbers up, but nobody has published by how much yet. The fence pays 40% of the price at Notoriety 1 and 60% at 5.</p>' +
+      "</section>" +
+      '<p class="src" id="src" data-spy>Gun stats come from <a href="' + esc(G.weaponSource.url) + '">' + esc(G.weaponSource.name) + "</a>, read from the game data and spot-checked against ROB RUN Wiki. Damage is at full-damage range with no armor, so real fights take more hits. Car speed, acceleration and handling come from <a href=\"" + esc(G.carSource.url) + '">' + esc(G.carSource.name) + '</a>. Unlock costs and prices come from the <a href="../upgrades/">unlock tree</a> data. Checked ' + esc(G.updated) + ".</p>";
+
+    $("trees").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-tree]"); if (!b) return;
+      state.tree = b.getAttribute("data-tree"); save(); renderTable();
+    });
+    app.querySelector(".wtable thead").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-sort]"); if (!b) return;
+      var k = b.getAttribute("data-sort"), col = COLS.filter(function (c) { return c.k === k; })[0];
+      if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = k === "name" ? 1 : (col.low ? 1 : -1); }
+      save(); renderTable();
+    });
+    $("wBody").addEventListener("click", function (e) {
+      var tr = e.target.closest("tr[data-id]"); if (!tr) return;
+      toggle(tr.getAttribute("data-id"));
+    });
+    $("wBody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-id]"); if (!tr) return;
+      e.preventDefault(); toggle(tr.getAttribute("data-id"));
+    });
+    $("cmp").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-rm")) { toggle(b.getAttribute("data-rm")); return; }
+      var a = b.getAttribute("data-act");
+      if (a === "link") RR.copy(RR.absUrl("gear/") + "?w=" + state.pick.join(",") + "#compare", "Link copied. It opens this same head to head.");
+      else if (a === "copy") RR.copy(discord(), "Copied. Paste it in Discord.");
+      else if (a === "clear") { state.pick = []; save(); renderTable(); renderCompare(); }
+    });
+    renderTable(); renderCompare(); renderCars();
+  }
+
+  function toggle(id) {
+    var i = state.pick.indexOf(id);
+    if (i >= 0) state.pick.splice(i, 1);
+    else {
+      if (state.pick.length >= 3) { if (window.RR) RR.toast("Three at a time. Drop one from the head to head first."); return; }
+      state.pick.push(id);
+      if (window.RR) RR.toast(byId[id].name + " added to the head to head");
+    }
+    save(); renderTable(); renderCompare();
+  }
+
+  function renderTable() {
+    [].forEach.call(app.querySelectorAll("#trees .chip"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tree") === state.tree)); });
+    [].forEach.call(app.querySelectorAll(".wtable th button"), function (b) {
+      if (b.getAttribute("data-sort") === state.sort) b.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending"); else b.removeAttribute("aria-sort");
+    });
+    var list = W.filter(function (w) { return !state.tree || w.tree === state.tree; });
+    var k = state.sort, d = state.dir;
+    list.sort(function (a, b) {
+      if (k === "name") return d * a.name.localeCompare(b.name);
+      var av = k === "body" ? a.body * a.pellets : a[k], bv = k === "body" ? b.body * b.pellets : b[k];
+      if (av == null && bv == null) return a.name.localeCompare(b.name);
+      if (av == null) return 1; if (bv == null) return -1;
+      return d * (av - bv) || a.name.localeCompare(b.name);
+    });
+    var best = { dps: Math.max.apply(null, list.map(function (w) { return w.dps; })), burst: Math.max.apply(null, list.map(function (w) { return w.burst; })) };
+    $("wCount").textContent = list.length + (list.length === 1 ? " gun" : " guns");
+    $("wBody").innerHTML = list.map(function (w) {
+      var on = state.pick.indexOf(w.id) >= 0;
+      var sub = w.tier ? (w.tier === "Any" ? "Any tier" : "Tier " + w.tier) + (w.jail ? ", " + w.jail + " yrs jail" : "") : "Not in the unlock tree";
+      return '<tr data-id="' + w.id + '" class="' + (on ? "on" : "") + '" tabindex="0" aria-pressed="' + on + '">' +
+        '<td><span class="wname">' + (window.RRI ? RRI.tile(w.id, "Weapons", w.rarity, "sm") : "") + "<span><b>" + esc(w.name) + "</b><small>" + esc(sub) + "</small></span></span></td>" +
+        "<td>" + w.body + " / " + w.head + (w.pellets > 1 ? ' <span class="pel">×' + w.pellets + "</span>" : "") + "</td>" +
+        "<td>" + fmt.format(w.rpm) + "</td>" +
+        "<td>" + w.mag + "</td>" +
+        "<td>" + one(w.reload) + "s" + (w.shells ? ' <span class="pel">shells</span>' : "") + "</td>" +
+        '<td class="' + (w.burst === best.burst ? "hot" : "") + '">' + fmt.format(w.burst) + "</td>" +
+        '<td class="' + (w.dps === best.dps ? "hot" : "") + '">' + fmt.format(w.dps) + "</td>" +
+        '<td class="' + (w.unlock == null ? "dim" : "") + '">' + (w.unlock == null ? "–" : short(w.unlock)) + "</td>" +
+        "<td>" + short(w.price) + "</td></tr>";
+    }).join("");
+  }
+
+  var ROWS = [
+    { k: "body", label: "Body damage", f: function (w) { return w.body + (w.pellets > 1 ? " ×" + w.pellets : ""); }, v: function (w) { return w.body * w.pellets; } },
+    { k: "head", label: "Headshot", f: function (w) { return w.head + (w.pellets > 1 ? " ×" + w.pellets : ""); }, v: function (w) { return w.head * w.pellets; } },
+    { k: "rpm", label: "Fire rate", f: function (w) { return fmt.format(w.rpm) + " rpm"; } },
+    { k: "mag", label: "Magazine", f: function (w) { return w.mag + (w.mag === 1 ? " round" : " rounds"); } },
+    { k: "empty", label: "Empties the mag in", f: function (w) { return one(w.empty) + "s"; }, low: true },
+    { k: "reload", label: "Reload", f: function (w) { return one(w.reload) + "s" + (w.shells ? ", shell by shell" : ""); }, low: true },
+    { k: "burst", label: "Damage per second", f: function (w) { return fmt.format(w.burst); } },
+    { k: "dps", label: "With reloads", f: function (w) { return fmt.format(w.dps); } },
+    { k: "magDmg", label: "One full mag", f: function (w) { return fmt.format(w.magDmg); } },
+    { k: "unlock", label: "Unlock", f: function (w) { return w.unlock == null ? "Not in the tree" : money(w.unlock); }, low: true, nobar: true },
+    { k: "price", label: "Black Market", f: function (w) { return money(w.price); }, low: true, nobar: true },
+    { k: "jail", label: "Jail time needed", f: function (w) { return w.jail ? w.jail + " years" : "None"; }, low: true, nobar: true },
+    { k: "settlement", label: "Settlement", f: function (w) { return w.settlement ? "Level " + w.settlement : "Any"; }, low: true, nobar: true }
+  ];
+  function renderCompare() {
+    var picks = state.pick.map(function (id) { return byId[id]; });
+    $("cCount").textContent = picks.length + " of 3";
+    if (!picks.length) { $("cmp").innerHTML = '<p class="cmp-empty">Tap guns in the table above to line them up here. Green marks the best of the bunch on each line.</p>'; return; }
+    var html = '<div class="cmp" style="--n:' + picks.length + '"><div class="hd"></div>' +
+      picks.map(function (w) { return '<div class="hd">' + (window.RRI ? RRI.tile(w.id, "Weapons", w.rarity) : "") + "<b>" + esc(w.name) + '</b><button type="button" class="linkish" data-rm="' + w.id + '">Remove</button></div>'; }).join("");
+    ROWS.forEach(function (r) {
+      var val = r.v || function (w) { return w[r.k]; };
+      var all = W.map(val).filter(function (x) { return x != null; }), top = Math.max.apply(null, all);
+      var vals = picks.map(val), present = vals.filter(function (x) { return x != null; });
+      var best = picks.length > 1 && present.length ? (r.low ? Math.min.apply(null, present) : Math.max.apply(null, present)) : null;
+      var allSame = present.every(function (x) { return x === present[0]; });
+      html += '<div class="lab">' + r.label + "</div>" + picks.map(function (w, i) {
+        var v = vals[i], isBest = best !== null && !allSame && v === best;
+        var pct = v == null || !top ? 0 : Math.max(3, Math.round((r.low ? (v ? Math.min(1, Math.min.apply(null, all.filter(function (x) { return x > 0; })) / v) : 1) : v / top) * 100));
+        return '<div class="val' + (isBest ? " best" : "") + '"><span>' + esc(r.f(w)) + "</span>" + (r.nobar || v == null ? "" : '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>') + "</div>";
+      }).join("");
+    });
+    html += "</div>" + '<div class="cmp-acts"><button type="button" class="btn small" data-act="copy">Copy for Discord</button><button type="button" class="btn small ghost" data-act="link">Copy link</button><button type="button" class="btn small ghost" data-act="clear">Clear</button></div>';
+    $("cmp").innerHTML = html;
+  }
+  function discord() {
+    var picks = state.pick.map(function (id) { return byId[id]; });
+    var lines = ["**Gun check** (ROB RUN)"];
+    picks.forEach(function (w) {
+      lines.push("• " + w.name + ": " + w.body + (w.pellets > 1 ? "×" + w.pellets : "") + " dmg, " + fmt.format(w.rpm) + " rpm, " + w.mag + " mag, " + fmt.format(w.burst) + " dmg/s (" + fmt.format(w.dps) + " with reloads), " + (w.unlock == null ? "not in the tree" : short(w.unlock) + " to unlock") + ", " + short(w.price) + " to buy");
+    });
+    lines.push(RR.absUrl("gear/") + "?w=" + state.pick.join(",") + "#compare");
+    return lines.join("\n");
+  }
+
+  function renderCars() {
+    function meter(v) { return '<span class="meter"><b>' + v + '</b><span class="bar" aria-hidden="true"><i style="width:' + v + '%"></i></span></span>'; }
+    var cars = G.cars.slice().sort(function (a, b) { return (a.how ? 1 : 0) - (b.how ? 1 : 0) || b.speed - a.speed; });
+    $("cBody").innerHTML = cars.map(function (c) {
+      var s = SHIP[c.id];
+      var tile = window.RRI ? RRI.tile(c.id, "Vehicles", ITEM[c.id] ? ITEM[c.id].rarity : "Common", "sm") : "";
+      return "<tr><td><span class=\"wname\">" + tile + "<span><b>" + esc(c.name) + "</b><small>" + (s ? (s.tier === "Any" ? "Any tier" : "Tier " + esc(s.tier)) : esc(c.how === "Police" ? "Cops only" : c.how || "")) + "</small></span></span></td>" +
+        "<td>" + meter(c.speed) + "</td><td>" + meter(c.accel) + "</td><td>" + meter(c.handling) + "</td>" +
+        (s ? "<td>" + short(s.unlock) + "</td><td>" + short(s.buy) + "</td><td>" + (ITEM[c.id] ? short(ITEM[c.id].min) + "–" + short(ITEM[c.id].max).replace("$", "") : short(s.buy * 0.4) + "–" + short(s.buy * 0.6).replace("$", "")) + "</td>"
+           : '<td class="how" colspan="3">' + (c.how === "Police" ? "Comes with the police shift" : c.how === "Rental" ? "Rented, not owned" : "") + "</td>") + "</tr>";
+    }).join("");
+  }
+})();
+</script>
+</body>
+</html>

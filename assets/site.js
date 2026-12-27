@@ -32,6 +32,24 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
   };
 
+  /* ---- Copy text (Discord posts, share links) with a toast either way ---- */
+  RR.copy = function (text, ok) {
+    function done(m) { RR.toast(m); }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done(ok || "Copied"); }, function () { done("Couldn't copy here. Try a different browser."); });
+    } catch (e) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(ok || "Copied"); } catch (er) { done("Couldn't copy here. Try a different browser."); }
+      ta.remove();
+    }
+  };
+  /* Full address of a page on this site, for links people paste into Discord */
+  RR.absUrl = function (path) {
+    try { return new URL((RR.root || "./") + (path || ""), location.href).href; } catch (e) { return path || ""; }
+  };
+
   /* ---- Small attention helpers ---- */
   function restartClass(el, cls) {
     if (!el || reduce) return;
@@ -404,11 +422,52 @@
     if (first && first.offsetParent) first.focus();
   };
 
+  /* Calendar file for the raid, with reminders a day and an hour before */
+  function icsFor(at) {
+    function stamp(t) { return new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+    var home = RR.absUrl("");
+    return [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ROB RUN Tools//Wipe clock//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT", "UID:wipe-" + Math.round(at / 1000) + "@robruntools.github.io", "DTSTAMP:" + stamp(Date.now()),
+      "DTSTART:" + stamp(at), "DTEND:" + stamp(at + 15 * 6e4),
+      "SUMMARY:ROB RUN: Federal Raid", "DESCRIPTION:Your server gets raided and wipes. Spend your cash before this.\\n" + home,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:ROB RUN wipe in 24 hours", "TRIGGER:-PT24H", "END:VALARM",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:ROB RUN wipe in 1 hour. Spend it.", "TRIGGER:-PT1H", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+  }
+  function wipeLink(at) { return RR.absUrl("") + "?wipe=" + Math.round(at / 1000); }
+  RR.wipe.link = wipeLink;
+  function sharedWipe() { // ?wipe=<unix seconds> from a crewmate's link
+    var v = null;
+    try { v = new URLSearchParams(location.search).get("wipe"); } catch (e) { return null; }
+    var at = Number(v) * 1000;
+    return v && isFinite(at) && at > 0 ? at : null;
+  }
+  function dropShared() {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete("wipe");
+      history.replaceState(null, "", u.pathname + (u.search ? u.search : "") + u.hash);
+    } catch (e) { /* ignore */ }
+  }
+
   /* RR.wipeClock(el, { compact, cut }) mounts the countdown. cut() returns your cut so the last-day
      warning can say how much is at stake. */
   RR.wipeClock = function (root, opts) {
     opts = opts || {};
     var compact = !!opts.compact, refs = {}, srvNext = {};
+    var shared = compact ? null : sharedWipe();
+    if (shared) {
+      var g0s = RR.wipe.get(), nowS = Date.now();
+      if (shared <= nowS || shared > nowS + WEEK + 36e5) { shared = null; dropShared(); }
+      else if (g0s && !g0s.raided && Math.abs(g0s.at - shared) < 120000) { shared = null; dropShared(); }
+    }
+    function sharedNote(now) {
+      if (!shared) return "";
+      return '<div class="clock-shared" role="status"><span>A crewmate sent you a wipe time: <b>' + RR.whenSaid(shared, now) + "</b>.</span>" +
+        '<span class="set-acts"><button type="button" class="btn small primary" data-act="use-shared">Use it</button><button type="button" class="btn small ghost" data-act="skip-shared">No thanks</button></span></div>';
+    }
     function cutLine(g) {
       var cut = opts.cut ? opts.cut() : 0;
       var money = cut > 0 ? "$" + Math.round(cut).toLocaleString("en-US") : "";
@@ -432,20 +491,21 @@
           ["us", "eu"].map(function (r) { return '<div class="srv" data-r="' + r + '"><b>' + REGIONS[r].name + '</b><span class="srv-left"></span><small class="srv-at"></small></div>'; }).join("") +
           '<p class="srv-note">A fresh server gives you the full 7 days. Extra ones open whenever the others fill up.</p></div>';
         if (g && g.raided) {
-          root.innerHTML = '<div class="clock-main">' +
+          root.innerHTML = '<div class="clock-main">' + sharedNote(now) +
             '<div class="clock-head"><span class="label">Federal Raid on your server</span></div>' +
             '<div class="clock-raided">Raided</div>' +
             '<p class="clock-sub">Your server was raided ' + RR.whenSaid(g.at, now) + ' and closed. Escape your cell, pick a new state, then set the clock for it.</p>' +
             '<div class="set-acts"><button type="button" class="btn primary" data-act="set">Set the clock for my new server</button></div></div>' + servers;
         } else if (g) {
-          root.innerHTML = '<div class="clock-main">' +
+          root.innerHTML = '<div class="clock-main">' + sharedNote(now) +
             '<div class="clock-head"><span class="label">Federal Raid on your server</span><button type="button" class="linkish" data-act="set">Change</button></div>' +
             '<div class="clock-time" role="timer"></div>' +
             '<div class="clock-fuse" aria-hidden="true"><i></i><b class="spark"></b></div>' +
             '<div class="clock-meta"><span class="clock-day"></span><span class="clock-when"></span></div>' +
-            '<p class="clock-msg" hidden></p></div>' + servers;
+            '<p class="clock-msg" hidden></p>' +
+            '<div class="clock-share"><button type="button" class="btn small" data-act="discord">Copy for Discord</button><button type="button" class="btn small ghost" data-act="link">Copy link</button><button type="button" class="btn small ghost" data-act="ics">Add to calendar</button></div></div>' + servers;
         } else {
-          root.innerHTML = '<div class="clock-main"><span class="label">Wipe clock</span>' +
+          root.innerHTML = '<div class="clock-main">' + sharedNote(now) + '<span class="label">Wipe clock</span>' +
             '<h2 class="clock-ask">When does your server wipe?</h2>' +
             '<p class="clock-sub">Set it once and it counts down here and on the split page, and warns you on the last day.</p>' +
             '<div class="clock-setter"></div></div>' + servers;
@@ -508,8 +568,30 @@
       }
     };
     root.addEventListener("click", function (e) {
-      var b = e.target.closest('[data-act="set"]');
-      if (b) RR.openWipeSetter();
+      var b = e.target.closest("[data-act]");
+      if (!b) return;
+      var act = b.getAttribute("data-act"), g = RR.wipe.get();
+      if (act === "set") RR.openWipeSetter();
+      else if (act === "use-shared" && shared) {
+        var at = shared; shared = null; dropShared();
+        RR.wipe.set(at, "link", null);
+        RR.toast("Wipe clock set: " + RR.whenLocal(at));
+      } else if (act === "skip-shared") { shared = null; dropShared(); render(); }
+      else if (act === "discord" && g && !g.raided) {
+        var sec = Math.round(g.at / 1000);
+        RR.copy("**Our server gets raided** <t:" + sec + ":F> (<t:" + sec + ":R>)\nSpend it before then. Wipe clock: " + wipeLink(g.at), "Copied. Discord shows it in everyone's own time.");
+      } else if (act === "link" && g && !g.raided) {
+        RR.copy(wipeLink(g.at), "Link copied. It sets your crew's clock to the same time.");
+      } else if (act === "ics" && g && !g.raided) {
+        try {
+          var url = URL.createObjectURL(new Blob([icsFor(g.at)], { type: "text/calendar;charset=utf-8" }));
+          var a = document.createElement("a");
+          a.href = url; a.download = "rob-run-wipe.ics";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          RR.toast("Calendar file saved. It reminds you a day and an hour before.");
+        } catch (er) { RR.toast("Couldn't make the calendar file here."); }
+      }
     });
     clocks.push(api);
     render();
@@ -560,9 +642,14 @@
         { t: "Page", n: "Unlock tree", s: "Larry's Shipments with costs and paths", h: "upgrades/", k: "shipments research larry lenny" },
         { t: "Page", n: "Price check", s: "What the fence pays, haul and split", h: "items/", k: "fence prices sell haul" },
         { t: "Page", n: "Collection tables", s: "All 34 sets and what to keep", h: "collections/", k: "collection crate keep sets" },
+        { t: "Page", n: "Decoder calculator", s: "How many Decoders a base takes, and how to make yours harder", h: "base/", k: "raid decoders fuses defend defense security base bunker" },
+        { t: "Page", n: "Grow room calculator", s: "What your tables make per harvest and per hour", h: "base/#grow", k: "grow room plantation bushes harvest fan water pump uv lamp" },
+        { t: "Page", n: "Gear", s: "Weapon and car stats side by side", h: "gear/", k: "weapons guns cars compare damage dps fire rate speed handling" },
         { t: "Page", n: "FAQ", s: "Wipes, cash, cops, servers and patch notes", h: "faq/", k: "questions patch notes" },
-        { t: "Page", n: "Wipe clock", s: "When your server gets raided", h: "#clock", k: "federal raid wipe timer server lifetime" },
-        { t: "Page", n: "Sentence estimate", s: "What the raid turns into", h: "#sentence", k: "jail time years authority" }
+        { t: "Page", n: "Wipe clock", s: "When your server gets raided", h: "#clock", k: "federal raid wipe timer server lifetime calendar" },
+        { t: "Page", n: "Clan conflicts", s: "Next business and district conflicts", h: "#conflicts", k: "clan conflict district business war timer sit-down" },
+        { t: "Page", n: "Sentence estimate", s: "What the raid turns into", h: "#sentence", k: "jail time years authority" },
+        { t: "Page", n: "Jail time goals", s: "Servers to your next unlock, tattoo or Seasoned servers", h: "#goals", k: "authority tattoo seasoned jail goal 500" }
       ];
       var items = res[0] && res[0].items || [], ships = res[1] && res[1].items || [], col = res[2], faq = res[3];
       var keep = {};

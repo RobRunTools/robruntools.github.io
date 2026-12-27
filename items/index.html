@@ -8,16 +8,16 @@
 <meta property="og:title" content="ROB RUN Price Check">
 <meta property="og:description" content="Look up what any item sells for, add up your haul and split it with your crew.">
 <meta name="theme-color" content="#12212c">
-<link rel="icon" href="../assets/favicon-32.png?v=1fec50e5" sizes="32x32" type="image/png">
-<link rel="icon" href="../assets/logo-192.png?v=1fec50e5" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=1fec50e5">
+<link rel="icon" href="../assets/favicon-32.png?v=565df53f" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=565df53f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=565df53f">
 <meta property="og:image" content="https://robruntools.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=1fec50e5">
-<script src="../assets/site.js?v=1fec50e5"></script>
-<script src="../assets/icons.js?v=1fec50e5"></script>
+<link rel="stylesheet" href="../assets/site.css?v=565df53f">
+<script src="../assets/site.js?v=565df53f"></script>
+<script src="../assets/icons.js?v=565df53f"></script>
 <style>
 :root { --r-common: #a9b8c0; --r-uncommon: #78e4ad; --r-epic: #a98cf2; --r-legendary: #f9a11b; --r-exotic: #f06b5e; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
@@ -72,6 +72,9 @@
 .haul-keep { margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--cash-soft); color: #d9f6e6; font-size: 14px; line-height: 1.45; }
 .haul-keep a { color: var(--cash); }
 .haul-keep[hidden] { display: none; }
+.haul-shared { display: grid; gap: 10px; margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--sodium-soft); color: #fde3bd; font-size: 14px; line-height: 1.45; }
+.haul-shared .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.haul-shared[hidden] { display: none; }
 .price { text-align: right; font-variant-numeric: tabular-nums; }
 .price .hi { display: block; font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.05; color: var(--receipt); }
 .price .lo { display: block; font-size: 13px; color: var(--smoke); }
@@ -148,13 +151,15 @@
 <body>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=1fec50e5" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=565df53f" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
     <nav class="nav-links" aria-label="Main">
       <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
       <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
       <a href="../upgrades/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></svg><span>Unlocks</span></a>
       <a href="../items/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5h8.1l8.9 8.9-8 8z"/><circle cx="8.2" cy="9.2" r="1.6"/></svg><span>Prices</span></a>
       <a href="../collections/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5l-8.5-4.3z"/><path d="M3.5 7.8 12 12l8.5-4.2M12 12v8.5M7.8 5.6l8.4 4.3"/></svg><span class="lbl-l">Collections</span><span class="lbl-s">Collect</span></a>
+      <a href="../base/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/><circle cx="12" cy="10.6" r="1.7"/><path d="M12 12.3v3"/></svg><span>Base</span></a>
+      <a href="../gear/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2"/><circle cx="12" cy="12" r="1.1"/></svg><span>Gear</span></a>
       <a href="../faq/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6"/><path d="M12 17.1v.2"/></svg><span>FAQ</span></a>
     </nav>
   </div>
@@ -269,6 +274,7 @@
       '<ul class="haul-list" id="haulList"></ul>' +
       '<p class="haul-empty" id="haulEmpty">Nothing yet. Hit + on anything you grabbed.</p>' +
       '<p class="haul-keep" id="haulKeep" hidden></p>' +
+      '<p class="haul-shared" id="haulShared" hidden></p>' +
       '<div class="hsum" id="hsum">' +
       '<div class="hrow"><span class="label">Fence pays</span><span class="v" id="hRange">$0</span></div>' +
       '<p class="hrange" id="hSpan"></p>' +
@@ -276,11 +282,11 @@
       '<div class="hrow big"><span class="label">Each gets</span><span class="v" id="hEach">$0</span></div>' +
       '<div class="hrow"><span class="label">At Notoriety</span>' + '<span class="seg lvl" role="group" aria-label="Your Notoriety level">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-lvl="' + n + '">' + n + "</button>"; }).join("") + "</span>" + "</div>" +
       "</div>" +
-      '<div class="actions"><button type="button" class="btn small primary" id="logRun">Log as a run</button><button type="button" class="btn small" id="copyHaul">Copy for Discord</button><button type="button" class="btn small" id="clearHaul">Clear</button></div>' +
+      '<div class="actions"><button type="button" class="btn small primary" id="logRun">Log as a run</button><button type="button" class="btn small" id="copyHaul">Copy for Discord</button><button type="button" class="btn small" id="linkHaul">Copy link</button><button type="button" class="btn small" id="clearHaul">Clear</button></div>' +
       '<span class="hmsg" id="hmsg" role="status"></span>' +
       "</aside></div>" +
       '<p class="src" id="sources" data-spy>Fence prices come from <a href="' + esc(src.sourceUrl) + '">ROB RUN Wiki</a> open data for game version ' + esc(src.version) + ', checked ' + esc(src.updated) + '. Unlock costs come from the <a href="https://robrungame.com/planner/">robrungame.com planner</a>. Only items with a fence price are listed. The fence pays more with higher Notoriety, so treat these as a guide.</p>';
-    ["q", "cat", "sort", "rars", "results", "count", "haulList", "haulEmpty", "haulKeep", "hsum", "hRange", "cOut", "cMinus", "cPlus", "hEach", "hSpan", "keepOnly", "logRun", "copyHaul", "clearHaul", "hmsg", "haulPanel"]
+    ["q", "cat", "sort", "rars", "results", "count", "haulList", "haulEmpty", "haulKeep", "hsum", "hRange", "cOut", "cMinus", "cPlus", "hEach", "hSpan", "keepOnly", "logRun", "copyHaul", "linkHaul", "haulShared", "clearHaul", "hmsg", "haulPanel"]
       .forEach(function (id) { el[id] = document.getElementById(id); });
     el.bagbar = document.getElementById("bagbar");
     el.bagbarText = document.getElementById("bagbarText");
@@ -337,6 +343,13 @@
     el.clearHaul.addEventListener("click", function () { haul.items = {}; saveHaul(); render(); renderHaul(); });
     el.logRun.addEventListener("click", logRun);
     el.copyHaul.addEventListener("click", copyHaul);
+    el.linkHaul.addEventListener("click", function () { if (haulTotals().count) RR.copy(haulLink(), "Link copied. It opens this same haul."); });
+    el.haulShared.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b || !sharedHaul) return;
+      if (b.getAttribute("data-act") === "load") { haul.items = sharedHaul.items; haul.lvl = sharedHaul.lvl; haul.crew = sharedHaul.crew; saveHaul(); if (window.RR) RR.toast("Loaded the haul you were sent"); }
+      sharedHaul = null; dropSharedHaul(); render(); renderHaul();
+    });
+    readSharedHaul();
     el.bagbar.addEventListener("click", function () { if (window.RR) RR.scrollTo(el.haulPanel); else el.haulPanel.scrollIntoView(); });
     render(); renderHaul();
     // Opened from a link or the site search: ?q=Gold Bar fills the search and opens an exact match
@@ -457,7 +470,9 @@
     el.cMinus.disabled = haul.crew <= 1; el.cPlus.disabled = haul.crew >= 12;
     el.hEach.textContent = money(t.pick / haul.crew);
     [].forEach.call(app.querySelectorAll("button[data-lvl]"), function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-lvl")) === haul.lvl)); });
-    el.logRun.disabled = !t.count; el.copyHaul.disabled = !t.count; el.clearHaul.disabled = !t.count;
+    el.logRun.disabled = !t.count; el.copyHaul.disabled = !t.count; el.linkHaul.disabled = !t.count; el.clearHaul.disabled = !t.count;
+    el.haulShared.hidden = !sharedHaul;
+    if (sharedHaul) el.haulShared.innerHTML = "<span>A crewmate sent you a haul with " + sharedHaul.n + (sharedHaul.n === 1 ? " item" : " items") + '.</span><span class="acts"><button type="button" class="btn small primary" data-act="load">Load it</button><button type="button" class="btn small ghost" data-act="keep">Keep mine</button></span>';
     el.bagbar.classList.toggle("show", !!t.count);
     document.body.classList.toggle("has-bag", !!t.count);
     el.bagbarText.textContent = "Haul: " + t.count + (t.count === 1 ? " item" : " items");
@@ -484,12 +499,39 @@
     } catch (e) { el.hmsg.textContent = "Couldn't save the run on this browser."; }
   }
 
+  // Share a haul: ?haul=gold_bar_1:2,ring_3:1&lvl=3&crew=3
+  var sharedHaul = null;
+  function haulLink() {
+    return RR.absUrl("items/") + "?haul=" + Object.keys(haul.items).map(function (id) { return id + ":" + haul.items[id]; }).join(",") + "&lvl=" + haul.lvl + "&crew=" + haul.crew + "#haulPanel";
+  }
+  function readSharedHaul() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var v = p.get("haul");
+    if (!v) return;
+    var items = {}, n = 0;
+    v.split(",").forEach(function (part) {
+      var m = part.split(":"), id = m[0], q = Math.max(0, Math.min(999, Math.round(Number(m[1]) || 0)));
+      if (byId[id] && q) { items[id] = q; n += q; }
+    });
+    var lvl = Math.round(Number(p.get("lvl"))), crew = Math.round(Number(p.get("crew")));
+    if (!n) { dropSharedHaul(); return; }
+    sharedHaul = { items: items, lvl: lvl >= 1 && lvl <= 5 ? lvl : haul.lvl, crew: crew >= 1 && crew <= 12 ? crew : haul.crew, n: n };
+    var same = JSON.stringify(Object.keys(items).sort().map(function (k) { return [k, items[k]]; })) === JSON.stringify(Object.keys(haul.items).sort().map(function (k) { return [k, haul.items[k]]; }));
+    if (same) { sharedHaul = null; dropSharedHaul(); return; }
+    if (!Object.keys(haul.items).length) { haul.items = sharedHaul.items; haul.lvl = sharedHaul.lvl; haul.crew = sharedHaul.crew; saveHaul(); sharedHaul = null; dropSharedHaul(); if (window.RR) RR.toast("Loaded the haul you were sent"); }
+  }
+  function dropSharedHaul() {
+    try { var u = new URL(location.href); ["haul", "lvl", "crew"].forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
+  }
+
   function copyHaul() {
     var t = haulTotals();
     var lines = ["**ROB RUN haul** (" + t.count + (t.count === 1 ? " item" : " items") + ")"];
     Object.keys(haul.items).forEach(function (id) { var it = byId[id]; lines.push("• " + haul.items[id] + "× " + it.name + " (" + money(at(it, haul.lvl)) + ")"); });
     lines.push("Fence pays " + money(t.pick) + " at Notoriety " + haul.lvl);
     lines.push("Split " + haul.crew + " ways: " + money(t.pick / haul.crew) + " each");
+    lines.push(haulLink());
     var text = lines.join("\n");
     function done(m) { if (window.RR) { RR.toast(m); return; } el.hmsg.textContent = m; setTimeout(function () { if (el.hmsg.textContent === m) el.hmsg.textContent = ""; }, 3000); }
     try { navigator.clipboard.writeText(text).then(function () { done("Copied. Paste it in Discord."); }, function () { done("Couldn't copy here."); }); }

@@ -22,6 +22,8 @@
 "house": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10M10 20v-6h4v6\"/>",
 "trailer": "<rect x=\"3\" y=\"7\" width=\"15\" height=\"10\" rx=\"1\"/><circle cx=\"8\" cy=\"18\" r=\"1.6\"/><path d=\"M18 14h3\"/>",
 "fence": "<path d=\"M5 21V6l2-2 2 2v15M15 21V6l2-2 2 2v15M3 10h18M3 16h18\"/>",
+"mansion": "<path d=\"M2.5 11 12 4l9.5 7\"/><path d=\"M4.5 9.6V20h15V9.6M10 20v-5h4v5M7 12.5h2M15 12.5h2M12 8.5v.5\"/>",
+"warehouse": "<path d=\"M3 20V9l9-5 9 5v11\"/><path d=\"M6.5 20v-8h11v8M6.5 15h11M6.5 17.5h11\"/>",
 "garage": "<path d=\"M3 10l9-6 9 6v11H3z\"/><path d=\"M7 21v-8h10v8M7 16h10\"/>",
 "heli": "<path d=\"M3 5h18M12 5v3\"/><path d=\"M6 12a4 4 0 0 1 4-4h4l4 4v2H6z\"/><path d=\"M8 18h10M10 14v4M16 14v4\"/>",
 "alarm": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>",

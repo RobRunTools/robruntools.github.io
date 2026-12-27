@@ -539,6 +539,10 @@ details.acc[open] > summary .chev { transform: rotate(180deg); color: var(--sodi
 .clock.soon .spark { background: #ffd2cc; box-shadow: 0 0 0 3px rgba(240, 107, 94, 0.32), 0 0 18px 5px rgba(240, 107, 94, 0.55); }
 .clock.soon .clock-msg { background: var(--siren-soft); color: #ffd9d4; }
 .clock.urgent .spark { animation-duration: 0.45s; }
+.clock-share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.clock-shared { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 10px 10px 14px; border-radius: var(--r-md); background: var(--sodium-soft); color: #fde3bd; font-size: 15px; }
+.clock-shared b { color: var(--receipt); font-weight: 600; }
+.clock-shared .set-acts { gap: 8px; }
 .clock-raided { font-family: var(--font-display); font-weight: 800; font-size: clamp(50px, 8.4vw, 100px); line-height: 0.86; color: var(--siren); margin-top: 6px; }
 .clock-ask { font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 5vw, 50px); line-height: 0.95; }
 .clock-sub { margin: 0; color: var(--smoke); max-width: 54ch; }
@@ -672,6 +676,9 @@ details.acc[open] > summary .chev { transform: rotate(180deg); color: var(--sodi
   .nav-links a svg { display: block; transition: transform 200ms var(--ease); }
   .nav-links .lbl-l { display: none; }
   .nav-links .lbl-s { display: inline; }
+  .nav-links { padding-left: 2px; padding-right: 2px; }
+  .nav-links a, .nav-links a.home { min-width: 0; font-size: 11.5px; letter-spacing: -0.01em; }
+  .nav-links a svg { width: 21px; height: 21px; }
   .nav-links a[aria-current="page"] { color: var(--sodium); }
   .nav-links a[aria-current="page"] svg { transform: translateY(-1px); }
   .nav-links a[aria-current="page"]::after { bottom: auto; top: 0; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; }
@@ -680,6 +687,10 @@ details.acc[open] > summary .chev { transform: rotate(180deg); color: var(--sodi
   .panel-title { font-size: 25px; }
   .pad { padding: 16px; }
   .panel-head { padding: 14px 16px; }
+}
+@media (max-width: 380px) {
+  .nav-links a, .nav-links a.home { font-size: 10.5px; }
+  .nav-links a svg { width: 20px; height: 20px; }
 }
 
 .r-common { --rc: var(--r-common); } .r-uncommon { --rc: var(--r-uncommon); } .r-epic { --rc: var(--r-epic); }

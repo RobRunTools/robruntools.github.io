@@ -1,0 +1,82 @@
+{
+ "updated": "2026-12-26",
+ "note": "Numbers for the base page (Decoder calculator, grow room) and the home page (clan conflicts, jail time goals). Costs and settlement tiers are read from shipments.json by id so there is one source for prices. Only values at least two fan sources agree on are here; see each section's sources.",
+ "raid": {
+  "decoderSeconds": 12,
+  "bunker": 3,
+  "decoders": [
+   { "tier": "uncommon", "name": "Uncommon", "points": 1, "item": "decoder_1" },
+   { "tier": "epic", "name": "Epic", "points": 3, "item": "decoder_2" },
+   { "tier": "legendary", "name": "Legendary", "points": 5, "item": "decoder_3" }
+  ],
+  "fuses": [
+   { "tier": "uncommon", "name": "Uncommon", "points": 1, "ship": "defense_module_1" },
+   { "tier": "epic", "name": "Epic", "points": 3, "ship": "defense_module_2" },
+   { "tier": "legendary", "name": "Legendary", "points": 5, "ship": "defense_module_3" },
+   { "tier": "exotic", "name": "Red", "points": 20, "ship": null, "note": "Loot only, rare" }
+  ],
+  "structures": [
+   { "id": "trailer", "name": "Trailer", "base": 5, "slots": 9, "glyph": "trailer" },
+   { "id": "small_house", "name": "Small House", "base": 15, "slots": 27, "glyph": "house" },
+   { "id": "mansion", "name": "Mansion", "base": 30, "slots": 42, "glyph": "mansion", "note": "Players report it can't be bought yet." },
+   { "id": "garage", "name": "Car Garage", "base": 4, "slots": 6, "glyph": "garage", "note": "One creator measured a base of 3." },
+   { "id": "garage_large", "name": "Large Car Garage", "base": 6, "slots": 12, "glyph": "garage" },
+   { "id": "warehouse", "name": "Warehouse", "base": 10, "slots": 15, "glyph": "warehouse" },
+   { "id": "workshop", "name": "Workshop", "base": 5, "slots": 9, "glyph": "toolbox" },
+   { "id": "grow_room", "name": "Grow Room", "base": 5, "slots": 9, "glyph": "plant" },
+   { "id": "chem_lab", "name": "Chemical Laboratory", "base": 3, "slots": 6, "glyph": "flask" },
+   { "id": "fence_mesh", "name": "Mesh Fence", "base": 2, "slots": 3, "glyph": "fence" },
+   { "id": "fence_metal", "name": "Metal Fence", "base": 5, "slots": 6, "glyph": "fence" },
+   { "id": "fence_concrete", "name": "Concrete Fence", "base": 10, "slots": 9, "glyph": "fence" }
+  ],
+  "epicBarter": "3 Uncommon Decoders and $10,000 at the Suspicious Door in Lenny's Motel, or a filled Epic Action Camera",
+  "sources": [
+   { "name": "Timesaver Decoder calculator", "url": "https://timesaver.gg/tools/rob-run/decoders" },
+   { "name": "ZAP-Hosting Decoder calculator", "url": "https://zap-hosting.com/en/tools/rob-run/decoder-calculator" },
+   { "name": "ROB RUN Wiki raid calculator", "url": "https://robrunwiki.com/en/tools/raid/" },
+   { "name": "KeenGamer: Decoders and raiding", "url": "https://www.keengamer.com/articles/guides/rob-run-how-to-get-decoders-and-raid-bases/" }
+  ]
+ },
+ "grow": {
+  "room": "narco_farm_1",
+  "table": "cargo_charge_workbench_garden_bed",
+  "maxTables": 6,
+  "bushesPerTable": 6,
+  "cycleMinutes": 60,
+  "bagsPerBush": [2, 4],
+  "bagsAverage": 3,
+  "upgrades": [
+   { "ship": "fan_1", "name": "Fan", "speed": 0.12 },
+   { "ship": "water_pump_2", "name": "Water Pump", "speed": 0.14 },
+   { "ship": "uv_lamp_3", "name": "UV Lamp", "speed": 0.24 }
+  ],
+  "bagPrice": { "Uncommon": 4000, "Epic": 6000, "Legendary": 8000 },
+  "bagItem": "bush_drugs_1",
+  "sources": [
+   { "name": "ROB RUN Wiki farm calculator", "url": "https://robrunwiki.com/en/tools/farm/" },
+   { "name": "ROB RUN Status grow room calculator", "url": "https://robrunstatus.com/grow-room-calculator" },
+   { "name": "Timesaver money methods", "url": "https://timesaver.gg/tools/rob-run/make-money" }
+  ]
+ },
+ "conflicts": {
+  "business": { "everyHours": 4, "firstUTC": "00:30" },
+  "district": { "claimsUTC": ["07:00", "16:00"], "startUTC": ["18:00", "19:30"] },
+  "usDistrictOffsetHours": 8,
+  "sources": [
+   { "name": "ROB RUN Status conflict timer", "url": "https://robrunstatus.com/conflict-timer" },
+   { "name": "robrungame.com conflict timer", "url": "https://robrungame.com/conflict-timer/" },
+   { "name": "ROB RUN Wiki conflicts", "url": "https://robrunwiki.com/en/conflicts/" }
+  ]
+ },
+ "authority": {
+  "tattoos": [1, 5, 15, 40, 60, 80, 100, 120, 140, 160, 180, 200, 240, 320, 360, 400, 440, 480, 520, 560, 600, 700, 800],
+  "seasoned": 500,
+  "perServer": 40,
+  "lennyDebt": 10,
+  "sources": [
+   { "name": "ROB RUN Wiki Authority ladder", "url": "https://robrunwiki.com/en/tools/authority/" },
+   { "name": "Wikily sentence calculator", "url": "https://wikily.gg/rob-run/sentence-calculator" },
+   { "name": "CFNBoost jail time planner", "url": "https://cfnboost.com/tools/rob-run-jail-time-planner" }
+  ]
+ }
+}

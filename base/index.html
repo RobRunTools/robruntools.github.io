@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Base – ROB RUN Tools</title>
+<meta name="description" content="ROB RUN Decoder calculator for raiding or defending a base, and a grow room calculator for what your tables make.">
+<meta property="og:title" content="ROB RUN base calculators">
+<meta property="og:description" content="How many Decoders a base takes, how much harder fuses make yours, and what a grow room pays.">
+<meta name="theme-color" content="#12212c">
+<link rel="icon" href="../assets/favicon-32.png?v=565df53f" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/logo-192.png?v=565df53f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=565df53f">
+<meta property="og:image" content="https://robruntools.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=565df53f">
+<script src="../assets/site.js?v=565df53f"></script>
+<script src="../assets/icons.js?v=565df53f"></script>
+<style>
+.calc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); overflow: hidden; }
+.calc-in { display: grid; gap: 16px; padding: 20px; align-content: start; min-width: 0; }
+.calc-out { display: grid; gap: 14px; padding: 20px 22px; align-content: start; border-left: 1px solid var(--rope); background: rgba(8, 16, 22, 0.22); min-width: 0; }
+.calc-out .label { font-size: 15px; }
+.big { font-family: var(--font-display); font-weight: 800; font-size: clamp(54px, 6.4vw, 78px); line-height: 0.88; font-variant-numeric: tabular-nums; }
+.big small { font-size: 0.36em; font-weight: 700; color: var(--smoke); margin-left: 6px; }
+.out-sub { margin: 0; color: var(--smoke); font-size: 14.5px; }
+.out-msg { margin: 0; padding: 11px 14px; border-radius: var(--r-md); background: var(--pier-2); font-weight: 500; font-size: 15px; }
+.out-msg.good { background: var(--cash-soft); color: #d9f6e6; }
+.out-msg.bad { background: var(--siren-soft); color: #ffd9d4; }
+.out-msg b { color: var(--receipt); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { margin: 0; font-size: 13.5px; color: var(--smoke); }
+.shared-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 10px 10px 14px; border-radius: var(--r-md); background: var(--sodium-soft); color: #fde3bd; font-size: 15px; }
+.shared-note .acts { gap: 8px; }
+
+/* Building rows */
+.blist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.brow { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--rope); border-radius: var(--r-md); background: var(--pier-2); }
+.brow-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.brow .itile { --rc: var(--smoke); }
+.bname { font-weight: 600; line-height: 1.25; }
+.bname small { display: block; font-weight: 400; font-size: 13px; color: var(--smoke); }
+.bsec { text-align: right; line-height: 1; }
+.bsec b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 32px; font-variant-numeric: tabular-nums; }
+.bsec span { font-size: 12px; color: var(--smoke); }
+.brow .x { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--smoke); font-size: 18px; cursor: pointer; }
+.brow .x:hover { color: var(--siren); background: var(--siren-soft); }
+.fuses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fuse { display: grid; gap: 5px; min-width: 0; }
+.fuse .label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+.fuse .label i { width: 8px; height: 8px; border-radius: 2px; background: var(--rc); flex: none; }
+.stepper.sm { height: 36px; width: 100%; justify-content: space-between; background: var(--pier); }
+.stepper.sm button { width: 32px; font-size: 18px; }
+.stepper.sm input { width: 100%; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; text-align: center; font-size: 15px; font-weight: 600; box-shadow: none; }
+.brow-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 13.5px; color: var(--smoke); }
+.brow-foot .linkish { font-size: 13.5px; }
+.brow-foot .linkish + .linkish { margin-left: 12px; }
+.add-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.add-row .field { flex: 1 1 220px; }
+.toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; color: var(--receipt); cursor: pointer; }
+.toggle input { width: 18px; height: 18px; }
+
+/* Decoder counts */
+.tiers { display: grid; gap: 8px; }
+.tierrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--pier-2); }
+.tierrow i { width: 10px; height: 10px; border-radius: 3px; background: var(--rc); }
+.tierrow b { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tierrow span { color: var(--smoke); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.stock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stock .field label { display: flex; align-items: center; gap: 6px; }
+.stock .field label i { width: 8px; height: 8px; border-radius: 2px; background: var(--rc); }
+.costs { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; }
+.costs li { display: flex; justify-content: space-between; gap: 12px; }
+.costs li span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+.costs li.tot { padding-top: 6px; border-top: 1px solid var(--rope); font-weight: 600; }
+
+/* Grow room */
+.grow-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ups { display: grid; gap: 8px; }
+.up { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--rope); border-radius: var(--r-md); background: var(--pier-2); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; }
+.up:hover { border-color: #43657d; }
+.up:has(input:checked) { border-color: var(--sodium); background: var(--sodium-soft); }
+.up input { width: 18px; height: 18px; }
+.up b { font-weight: 600; color: var(--receipt); }
+.up small { display: block; color: var(--smoke); font-size: 13px; }
+.up .pct { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--sodium); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.fact { display: grid; gap: 2px; }
+.fact .v { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+details.more > summary { cursor: pointer; color: var(--sodium); font-weight: 600; font-size: 14.5px; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more[open] > summary { margin-bottom: 8px; }
+.src { margin: 0; font-size: 14px; color: var(--smoke); max-width: 90ch; }
+.empty { color: var(--smoke); }
+
+@media (max-width: 900px) {
+  .calc { grid-template-columns: minmax(0, 1fr); }
+  .calc-out { border-left: 0; border-top: 1px solid var(--rope); }
+}
+@media (max-width: 560px) {
+  .calc-in, .calc-out { padding: 16px; }
+  .fuses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grow-fields { grid-template-columns: minmax(0, 1fr); }
+  .brow { padding: 12px; }
+  .bsec b { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="ROB RUN Tools home"><img class="brand-mark" src="../assets/logo-96.png?v=565df53f" width="34" height="34" alt=""><b>ROB RUN</b><small>Tools</small></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="../" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Home</span></a>
+      <a href="../split/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5M12 12l7.36 4.25M12 12l-7.36 4.25"/></svg><span>Split</span></a>
+      <a href="../upgrades/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></svg><span>Unlocks</span></a>
+      <a href="../items/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5h8.1l8.9 8.9-8 8z"/><circle cx="8.2" cy="9.2" r="1.6"/></svg><span>Prices</span></a>
+      <a href="../collections/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5l-8.5-4.3z"/><path d="M3.5 7.8 12 12l8.5-4.2M12 12v8.5M7.8 5.6l8.4 4.3"/></svg><span class="lbl-l">Collections</span><span class="lbl-s">Collect</span></a>
+      <a href="../base/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/><circle cx="12" cy="10.6" r="1.7"/><path d="M12 12.3v3"/></svg><span>Base</span></a>
+      <a href="../gear/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2"/><circle cx="12" cy="12" r="1.1"/></svg><span>Gear</span></a>
+      <a href="../faq/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6"/><path d="M12 17.1v.2"/></svg><span>FAQ</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <header class="page-head">
+    <h1>Base</h1>
+    <p class="sub">How many Decoders it takes to get into a base, how much harder fuses make yours, and what a grow room actually pays.</p>
+  </header>
+
+  <nav class="jump" aria-label="On this page">
+    <a href="#raid">Decoder calculator</a>
+    <a href="#grow">Grow room</a>
+    <a href="#src">Where the numbers come from</a>
+  </nav>
+
+  <div id="app" style="display:grid;gap:20px;grid-template-columns:minmax(0,1fr)"><p class="empty">Loading...</p></div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p>Your buildings and grow room are saved on this device only.</p>
+    <p>Fan-made, not affiliated with ROB RUN or Kefir. Data checked <span data-checked>December 26, 2026</span>. <a href="../faq/#sources">Sources</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "robrun-base-v1";
+  var app = document.getElementById("app");
+  var fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  var FENCE = [1, 1.1, 1.2, 1.35, 1.5];
+  var RC = { uncommon: "var(--r-uncommon)", epic: "var(--r-epic)", legendary: "var(--r-legendary)", exotic: "var(--r-exotic)" };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function money(n) { return "$" + fmt.format(Math.round(n)); }
+  function clamp(n, lo, hi) { n = Math.round(Number(n) || 0); return Math.max(lo, Math.min(hi, n)); }
+  function dur(sec) { // 12 s steps, so whole seconds are fine
+    sec = Math.round(sec);
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function mins(m) { return Math.round(m) + " min"; }
+
+  var B, SHIP = {}, ST = {}, state;
+  function defaults() {
+    return { mode: "raid", bunker: false, list: [{ s: "small_house", f: [0, 0, 0, 0] }, { s: "fence_metal", f: [0, 0, 0, 0] }], stock: ["", "", ""],
+      grow: { tables: 1, bushes: 6, rarity: "Uncommon", up: [false, false, false], lvl: 1 } };
+  }
+  function load() {
+    var d = defaults();
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (o && typeof o === "object") {
+        if (o.mode === "defend" || o.mode === "raid") d.mode = o.mode;
+        d.bunker = !!o.bunker;
+        if (Array.isArray(o.list)) d.list = o.list.filter(function (r) { return r && ST[r.s]; }).map(function (r) { return { s: r.s, f: fit(r.s, r.f) }; });
+        if (Array.isArray(o.stock)) d.stock = [0, 1, 2].map(function (i) { return o.stock[i] === "" || o.stock[i] == null ? "" : String(clamp(o.stock[i], 0, 999)); });
+        if (o.grow && typeof o.grow === "object") {
+          var g = o.grow;
+          d.grow.tables = clamp(g.tables || 1, 1, B.grow.maxTables);
+          d.grow.bushes = clamp(g.bushes || 6, 1, B.grow.bushesPerTable);
+          if (B.grow.bagPrice[g.rarity]) d.grow.rarity = g.rarity;
+          if (Array.isArray(g.up)) d.grow.up = [0, 1, 2].map(function (i) { return !!g.up[i]; });
+          d.grow.lvl = clamp(g.lvl || 1, 1, 5);
+        }
+      }
+    } catch (e) { /* start fresh */ }
+    return d;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+  // Keep fuse counts inside the building's slots, filling from the top tier down
+  function fit(sid, f) {
+    var slots = ST[sid].slots, out = [0, 0, 0, 0], left = slots;
+    [3, 2, 1, 0].forEach(function (i) { var n = clamp(f && f[i], 0, slots); n = Math.min(n, left); out[i] = n; left -= n; });
+    return out;
+  }
+  function used(r) { return r.f[0] + r.f[1] + r.f[2] + r.f[3]; }
+  function security(r) {
+    var s = ST[r.s].base;
+    B.raid.fuses.forEach(function (fu, i) { s += r.f[i] * fu.points; });
+    return s + (state.bunker ? B.raid.bunker : 0);
+  }
+
+  Promise.all([
+    fetch("../data/base.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch("../data/shipments.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  ]).then(function (res) {
+    B = res[0];
+    res[1].items.forEach(function (s) { SHIP[s.id] = s; });
+    B.raid.structures.forEach(function (s) { ST[s.id] = s; });
+    state = load();
+    mount();
+  }).catch(function (e) {
+    app.innerHTML = '<p class="empty">Couldn\'t load the numbers. Refresh to try again.</p>';
+    if (window.console) console.error(e);
+  });
+
+  /* ---------- Share links: ?base=small_house:0-0-27-0,fence_metal:0-0-6-0&bunker=1 ---------- */
+  function encodeBase() {
+    return state.list.map(function (r) { return r.s + ":" + r.f.join("-"); }).join(",");
+  }
+  function shareUrl() {
+    return RR.absUrl("base/") + "?base=" + encodeURIComponent(encodeBase()).replace(/%2C/g, ",").replace(/%3A/g, ":") + (state.bunker ? "&bunker=1" : "") + "#raid";
+  }
+  function readShared() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return null; }
+    var v = p.get("base");
+    if (!v) return null;
+    var list = v.split(",").map(function (part) {
+      var m = part.split(":"), s = m[0];
+      if (!ST[s]) return null;
+      return { s: s, f: fit(s, (m[1] || "").split("-").map(Number)) };
+    }).filter(Boolean).slice(0, 20);
+    return list.length ? { list: list, bunker: p.get("bunker") === "1" } : null;
+  }
+  function dropShared() {
+    try { var u = new URL(location.href); u.searchParams.delete("base"); u.searchParams.delete("bunker"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
+  }
+
+  var shared = null;
+  function mount() {
+    shared = readShared();
+    if (shared && encodeBase() === shared.list.map(function (r) { return r.s + ":" + r.f.join("-"); }).join(",") && state.bunker === shared.bunker) { shared = null; dropShared(); }
+    var opts = B.raid.structures.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (security " + s.base + ", " + s.slots + " fuse slots)</option>"; }).join("");
+    app.innerHTML =
+      '<section class="panel" id="raid" data-spy aria-labelledby="raidTitle">' +
+        '<div class="panel-head"><h2 class="panel-title" id="raidTitle">Decoder calculator</h2>' +
+          '<span class="seg" role="group" aria-label="Who you are"><button type="button" data-mode="raid">Raiding</button><button type="button" data-mode="defend">Defending</button></span></div>' +
+        '<div class="calc">' +
+          '<div class="calc-in">' +
+            '<div id="sharedNote"></div>' +
+            '<p class="note" id="modeHelp"></p>' +
+            '<ul class="blist" id="blist"></ul>' +
+            '<div class="add-row"><div class="field"><label for="addSel">Add a building or fence</label><select id="addSel"><option value="">Pick one…</option>' + opts + '</select></div></div>' +
+            '<label class="toggle"><input type="checkbox" id="bunker"> Bunker next to the plot (+' + B.raid.bunker + ' security on everything)</label>' +
+          '</div>' +
+          '<div class="calc-out" aria-live="polite" id="raidOut"></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="panel" id="grow" data-spy aria-labelledby="growTitle">' +
+        '<div class="panel-head"><h2 class="panel-title" id="growTitle">Grow room</h2><span class="tag">Up to ' + B.grow.maxTables + ' tables, ' + B.grow.bushesPerTable + ' bushes each</span></div>' +
+        '<div class="calc">' +
+          '<div class="calc-in">' +
+            '<div class="grow-fields">' +
+              '<div class="field"><span class="label">Grow Tables</span><span class="stepper"><button type="button" data-g="tables" data-d="-1" aria-label="One less table">−</button><output id="gTables"></output><button type="button" data-g="tables" data-d="1" aria-label="One more table">+</button></span></div>' +
+              '<div class="field"><span class="label">Bushes on each table</span><span class="stepper"><button type="button" data-g="bushes" data-d="-1" aria-label="One less bush">−</button><output id="gBushes"></output><button type="button" data-g="bushes" data-d="1" aria-label="One more bush">+</button></span></div>' +
+              '<div class="field"><span class="label">Bush rarity</span><span class="seg" role="group" aria-label="Bush rarity" id="gRarity">' + Object.keys(B.grow.bagPrice).map(function (r) { return '<button type="button" data-rar="' + r + '">' + r + "</button>"; }).join("") + "</span></div>" +
+              '<div class="field"><span class="label">Your Notoriety when you sell</span><span class="seg" role="group" aria-label="Notoriety" id="gLvl">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-lvl="' + n + '">' + n + "</button>"; }).join("") + "</span></div>" +
+            '</div>' +
+            '<div class="field"><span class="label">Upgrades on each table</span><div class="ups" id="gUps">' +
+              B.grow.upgrades.map(function (u, i) {
+                var s = SHIP[u.ship] || {};
+                return '<label class="up"><input type="checkbox" data-up="' + i + '"><span><b>' + esc(u.name) + "</b><small>" + money(s.buy || 0) + " each, " + money(s.unlock || 0) + " to unlock" + (s.settlement > 1 ? ", needs a level " + s.settlement + " settlement" : "") + '</small></span><span class="pct">+' + Math.round(u.speed * 100) + "%</span></label>";
+              }).join("") +
+            '</div></div>' +
+            '<p class="note">You can\'t buy bushes. They turn up as cargo, so plant what you find. Each bush gives 2 to 4 bags a harvest, and this works it out at 3.</p>' +
+          '</div>' +
+          '<div class="calc-out" aria-live="polite" id="growOut"></div>' +
+        '</div>' +
+      '</section>' +
+      '<p class="src" id="src" data-spy></p>';
+
+    $("addSel").addEventListener("change", function () {
+      var v = this.value; if (!v) return;
+      state.list.push({ s: v, f: [0, 0, 0, 0] });
+      this.value = ""; save(); renderRaid();
+      var rows = $("blist").children; if (rows.length && window.RR) RR.flash(rows[rows.length - 1]);
+    });
+    $("bunker").addEventListener("change", function () { state.bunker = this.checked; save(); renderRaid(); });
+    app.querySelector("#raid .seg").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-mode]"); if (!b) return;
+      state.mode = b.getAttribute("data-mode"); save(); renderRaid();
+    });
+    $("blist").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var li = b.closest("li"), i = Number(li.getAttribute("data-i")), r = state.list[i]; if (!r) return;
+      if (b.classList.contains("x")) { state.list.splice(i, 1); save(); renderRaid(); return; }
+      var t = b.getAttribute("data-t"), d = Number(b.getAttribute("data-d"));
+      if (b.hasAttribute("data-fill")) {
+        var tier = Number(b.getAttribute("data-fill")), f = [0, 0, 0, 0];
+        f[tier] = ST[r.s].slots; r.f = f;
+      } else if (b.hasAttribute("data-clear")) r.f = [0, 0, 0, 0];
+      else if (t !== null) {
+        var n = r.f[t] + d, room = ST[r.s].slots - used(r);
+        if (d > 0 && room <= 0) { if (window.RR) RR.toast(ST[r.s].name + " has " + ST[r.s].slots + " fuse slots, all full."); return; }
+        r.f[t] = Math.max(0, n);
+      }
+      save(); renderRaid(i);
+    });
+    $("blist").addEventListener("change", function (e) {
+      var inp = e.target.closest("input[data-t]"); if (!inp) return;
+      var li = inp.closest("li"), i = Number(li.getAttribute("data-i")), r = state.list[i], t = Number(inp.getAttribute("data-t"));
+      var others = used(r) - r.f[t];
+      r.f[t] = clamp(inp.value, 0, ST[r.s].slots - others);
+      save(); renderRaid(i);
+    });
+    $("raidOut").addEventListener("input", function (e) {
+      var inp = e.target.closest("input[data-stock]"); if (!inp) return;
+      inp.value = inp.value.replace(/\D+/g, "").slice(0, 3);
+      state.stock[Number(inp.getAttribute("data-stock"))] = inp.value;
+      save(); renderPlan();
+    });
+    $("raidOut").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b) return;
+      var a = b.getAttribute("data-act");
+      if (a === "copy") RR.copy(discordText(), "Copied. Paste it in Discord.");
+      else if (a === "link") RR.copy(shareUrl(), "Link copied. It opens this same base.");
+    });
+    $("sharedNote").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b || !shared) return;
+      if (b.getAttribute("data-act") === "load") { state.list = shared.list; state.bunker = shared.bunker; save(); if (window.RR) RR.toast("Loaded the base you were sent"); }
+      shared = null; dropShared(); renderRaid();
+    });
+
+    var grow = $("grow");
+    grow.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var g = state.grow;
+      if (b.hasAttribute("data-g")) {
+        var k = b.getAttribute("data-g"), max = k === "tables" ? B.grow.maxTables : B.grow.bushesPerTable;
+        g[k] = clamp(g[k] + Number(b.getAttribute("data-d")), 1, max);
+      } else if (b.hasAttribute("data-rar")) g.rarity = b.getAttribute("data-rar");
+      else if (b.hasAttribute("data-lvl")) g.lvl = Number(b.getAttribute("data-lvl"));
+      else return;
+      save(); renderGrow();
+    });
+    grow.addEventListener("change", function (e) {
+      var c = e.target.closest("input[data-up]"); if (!c) return;
+      state.grow.up[Number(c.getAttribute("data-up"))] = c.checked; save(); renderGrow();
+    });
+
+    var rs = B.raid.sources.map(function (s) { return '<a href="' + esc(s.url) + '">' + esc(s.name) + "</a>"; }).join(", ");
+    var gs = B.grow.sources.map(function (s) { return '<a href="' + esc(s.url) + '">' + esc(s.name) + "</a>"; }).join(", ");
+    $("src").innerHTML = "Building security, fuse values, Decoder points and the 12 seconds per Decoder are what players have measured. Kefir hasn't published them, so they're only here where at least two of these agree: " + rs +
+      ". Grow room numbers: " + gs + ". Prices, unlock costs and settlement levels come from the <a href=\"../upgrades/\">unlock tree</a> data. Checked " + esc(B.updated) + ".";
+
+    renderRaid(); renderGrow();
+    if (location.hash === "#grow" && window.RR) setTimeout(function () { RR.scrollTo($("grow")); }, 60);
+  }
+
+  /* ---------- Decoder calculator ---------- */
+  function counts() { // Decoders needed if you only carry one tier; each building is hacked on its own
+    return B.raid.decoders.map(function (d) {
+      var n = 0;
+      state.list.forEach(function (r) { n += Math.ceil(security(r) / d.points); });
+      return n;
+    });
+  }
+  function plan() { // quickest way through with the Decoders you have, biggest building first
+    var have = state.stock.map(function (v) { return clamp(v, 0, 999); });
+    var P = B.raid.decoders.map(function (d) { return d.points; });
+    var left = have.slice(), use = [0, 0, 0], short = [0, 0, 0], waste = 0, shortPts = 0;
+    var rows = state.list.map(security).sort(function (a, b) { return b - a; });
+    rows.forEach(function (D) {
+      var best = null;
+      for (var l = Math.min(left[2], Math.ceil(D / P[2])); l >= 0; l--) {
+        var r1 = Math.max(0, D - l * P[2]);
+        for (var e = Math.min(left[1], Math.ceil(r1 / P[1])); e >= 0; e--) {
+          var u = Math.max(0, r1 - e * P[1]);
+          if (u > left[0]) continue;
+          var c = { l: l, e: e, u: u, n: l + e + u, w: l * P[2] + e * P[1] + u * P[0] - D };
+          if (!best || c.n < best.n || (c.n === best.n && (c.w < best.w || (c.w === best.w && c.l < best.l)))) best = c;
+        }
+      }
+      if (best) {
+        use[0] += best.u; use[1] += best.e; use[2] += best.l; waste += best.w;
+        left[0] -= best.u; left[1] -= best.e; left[2] -= best.l;
+      } else {
+        var rest = D - left[2] * P[2] - left[1] * P[1] - left[0] * P[0];
+        use[0] += left[0]; use[1] += left[1]; use[2] += left[2];
+        left = [0, 0, 0];
+        shortPts += rest;
+        short[0] += Math.ceil(rest / P[0]); short[1] += Math.ceil(rest / P[1]); short[2] += Math.ceil(rest / P[2]);
+      }
+    });
+    return { have: have, use: use, short: short, shortPts: shortPts, waste: waste, any: have[0] + have[1] + have[2] > 0 };
+  }
+  function tierRows(c) {
+    return '<div class="tiers">' + B.raid.decoders.map(function (d, i) {
+      return '<div class="tierrow" style="--rc:' + RC[d.tier] + '"><i aria-hidden="true"></i><span style="text-align:left;color:var(--receipt)"><b>' + fmt.format(c[i]) + "</b> " + d.name + (c[i] === 1 ? " Decoder" : " Decoders") + "</span><span>" + dur(c[i] * B.raid.decoderSeconds) + " of hacking</span></div>";
+    }).join("") + "</div>";
+  }
+  function renderRaid(flashRow) {
+    var raid = state.mode === "raid";
+    [].forEach.call(app.querySelectorAll("#raid [data-mode]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === state.mode)); });
+    $("bunker").checked = state.bunker;
+    $("modeHelp").textContent = raid
+      ? "Add the buildings and fences you're breaking into. If you know what fuses they have, add those too."
+      : "Add your own buildings and fences and the fuses you've put in. It shows what a raider has to bring.";
+    $("sharedNote").innerHTML = shared ? '<div class="shared-note" role="status"><span>A crewmate sent you a base with ' + shared.list.length + (shared.list.length === 1 ? " building" : " buildings") + '.</span><span class="acts"><button type="button" class="btn small primary" data-act="load">Load it</button><button type="button" class="btn small ghost" data-act="keep">Keep mine</button></span></div>' : "";
+
+    $("blist").innerHTML = state.list.length ? state.list.map(function (r, i) {
+      var st = ST[r.s], sec = security(r), room = st.slots - used(r);
+      return '<li class="brow" data-i="' + i + '">' +
+        '<div class="brow-top"><span class="itile">' + (window.RRI ? RRI.svg(st.glyph) : "") + '</span>' +
+          '<span class="bname">' + esc(st.name) + "<small>Starts at " + st.base + (state.bunker ? " + " + B.raid.bunker + " bunker" : "") + ", " + st.slots + " fuse slots" + (st.note ? ". " + esc(st.note) : "") + "</small></span>" +
+          '<span class="bsec"><b>' + sec + "</b><span>security</span></span>" +
+          '<button type="button" class="x" aria-label="Remove ' + esc(st.name) + '">×</button></div>' +
+        '<div class="fuses">' + B.raid.fuses.map(function (fu, t) {
+          return '<div class="fuse" style="--rc:' + RC[fu.tier] + '"><span class="label"><i aria-hidden="true"></i>' + esc(fu.name) + " +" + fu.points + "</span>" +
+            '<span class="stepper sm"><button type="button" data-t="' + t + '" data-d="-1" aria-label="One less ' + esc(fu.name) + ' fuse"' + (r.f[t] ? "" : " disabled") + '>−</button>' +
+            '<input type="text" inputmode="numeric" data-t="' + t + '" value="' + r.f[t] + '" aria-label="' + esc(fu.name) + " fuses in the " + esc(st.name) + '">' +
+            '<button type="button" data-t="' + t + '" data-d="1" aria-label="One more ' + esc(fu.name) + ' fuse"' + (room > 0 ? "" : " disabled") + ">+</button></span></div>";
+        }).join("") + "</div>" +
+        '<div class="brow-foot"><span>' + used(r) + " of " + st.slots + " slots used</span><span>" +
+          (used(r) ? '<button type="button" class="linkish" data-clear="1">Empty it</button>' : "") +
+          '<button type="button" class="linkish" data-fill="1">All epic</button><button type="button" class="linkish" data-fill="2">All legendary</button></span></div>' +
+        "</li>";
+    }).join("") : '<li class="note">Nothing added yet. Pick a building below.</li>';
+    if (typeof flashRow === "number" && window.RR) { var el = $("blist").children[flashRow]; if (el) RR.tick(el.querySelector(".bsec b")); }
+
+    var out = $("raidOut");
+    if (!state.list.length) { out.innerHTML = '<span class="label">Security to get through</span><div class="big">0</div><p class="out-sub">Add a building to see how many Decoders it takes.</p>'; return; }
+    var total = state.list.reduce(function (t, r) { return t + security(r); }, 0), c = counts();
+    if (raid) {
+      out.innerHTML =
+        '<span class="label">Security to get through</span><div class="big num" id="rTotal">' + total + "<small>points</small></div>" +
+        '<p class="out-sub">Each building is hacked on its own, and spare points don\'t carry over to the next one.</p>' +
+        '<span class="label">If you only bring one kind</span>' + tierRows(c) +
+        '<span class="label">The Decoders you have</span>' +
+        '<div class="stock">' + B.raid.decoders.map(function (d, i) {
+          return '<div class="field" style="--rc:' + RC[d.tier] + '"><label for="stk' + i + '"><i aria-hidden="true"></i>' + d.name + '</label><input type="text" inputmode="numeric" id="stk' + i + '" data-stock="' + i + '" placeholder="0" value="' + esc(state.stock[i]) + '" autocomplete="off"></div>';
+        }).join("") + "</div>" +
+        '<p class="out-msg" id="planMsg"></p>' +
+        '<p class="note">Short on Epic ones? ' + esc(B.raid.epicBarter) + " gets you one.</p>" +
+        '<div class="acts"><button type="button" class="btn small" data-act="copy">Copy for Discord</button><button type="button" class="btn small ghost" data-act="link">Copy link</button></div>';
+      renderPlan();
+    } else {
+      out.innerHTML =
+        '<span class="label">A raider has to get through</span><div class="big num" id="rTotal">' + total + "<small>points</small></div>" +
+        '<span class="label">That takes</span>' + tierRows(c) + defendBits() +
+        '<div class="acts"><button type="button" class="btn small" data-act="copy">Copy for Discord</button><button type="button" class="btn small ghost" data-act="link">Copy link</button></div>';
+    }
+  }
+  function renderPlan() {
+    var m = $("planMsg"); if (!m) return;
+    var p = plan(), D = B.raid.decoders, secs = B.raid.decoderSeconds;
+    function list(a) {
+      var bits = []; [2, 1, 0].forEach(function (i) { if (a[i]) bits.push(a[i] + " " + D[i].name); });
+      return bits.length > 1 ? bits.slice(0, -1).join(", ") + " and " + bits[bits.length - 1] : bits[0] || "none";
+    }
+    m.className = "out-msg";
+    if (!p.any) { m.textContent = "Put in how many Decoders you have and it works out the quickest way through."; return; }
+    var n = p.use[0] + p.use[1] + p.use[2];
+    if (p.shortPts > 0) {
+      m.className = "out-msg bad";
+      m.innerHTML = "<b>Not enough.</b> You'd be " + p.shortPts + (p.shortPts === 1 ? " point" : " points") + " short. Bring " + p.short[1] + " more Epic or " + p.short[2] + " more Legendary" + (p.short[0] <= 30 ? " (or " + p.short[0] + " Uncommon)" : "") + ".";
+      return;
+    }
+    var left = [p.have[0] - p.use[0], p.have[1] - p.use[1], p.have[2] - p.use[2]];
+    m.className = "out-msg good";
+    m.innerHTML = "<b>You can get in.</b> Use " + list(p.use) + ": " + n + (n === 1 ? " Decoder" : " Decoders") + ", " + dur(n * secs) + " of hacking." +
+      (left[0] + left[1] + left[2] ? " You'll have " + list(left) + " left." : "");
+  }
+  function defendBits() {
+    var F = B.raid.fuses, cnt = [0, 0, 0, 0], empty = 0, needT = 1;
+    state.list.forEach(function (r) { r.f.forEach(function (n, i) { cnt[i] += n; }); empty += ST[r.s].slots - used(r); });
+    var buy = 0, research = 0, lines = [];
+    F.forEach(function (fu, i) {
+      if (!cnt[i]) return;
+      var s = fu.ship ? SHIP[fu.ship] : null;
+      if (s) { buy += cnt[i] * (s.buy || 0); research += s.unlock || 0; if (s.settlement > needT) needT = s.settlement; }
+      lines.push("<li><span>" + cnt[i] + " " + esc(fu.name) + (cnt[i] === 1 ? " fuse" : " fuses") + "</span><span>" + (s ? money(cnt[i] * s.buy) : "loot only") + "</span></li>");
+    });
+    var html = "";
+    if (lines.length) {
+      if (research) lines.push("<li><span>Unlocking those fuse tiers</span><span>" + money(research) + "</span></li>");
+      lines.push('<li class="tot"><span>Fuses this wipe</span><span>' + money(buy + research) + "</span></li>");
+      html += '<span class="label">What your fuses cost</span><ul class="costs">' + lines.join("") + "</ul>" +
+        (needT > 1 ? '<p class="note">Your fuses need a level ' + needT + " settlement.</p>" : "") +
+        '<p class="note">Unlocks reset every wipe, so the unlock cost comes round again each week.</p>';
+    }
+    if (empty > 0) {
+      var leg = F[2], ls = SHIP[leg.ship] || {}, add = empty * leg.points;
+      var after = Math.ceil(add / B.raid.decoders[1].points);
+      html += '<p class="out-msg">You have <b>' + empty + " empty " + (empty === 1 ? "slot" : "slots") + "</b>. Legendary fuses in all of them add up to " + add + " security, about " + after + " more Epic Decoders for a raider, for " + money(empty * (ls.buy || 0)) + (cnt[2] ? "" : " plus " + money(ls.unlock || 0) + " to unlock them") + ".</p>";
+    } else {
+      html += '<p class="out-msg good"><b>Every slot is full.</b> The next step up is a bigger building or a bunker next to the plot.</p>';
+    }
+    html += '<p class="note">Alarms add no security, but they tell people: an uncommon one alerts everyone nearby, an epic one alerts you, and a legendary one alerts you and your clan. There\'s no offline protection, so this is what stands between you and a raid while you sleep.</p>';
+    return html;
+  }
+  function discordText() {
+    var raid = state.mode === "raid", c = counts(), total = 0;
+    var lines = [raid ? "**Raid plan** (ROB RUN)" : "**Our base** (ROB RUN)"];
+    state.list.forEach(function (r) {
+      var st = ST[r.s], sec = security(r), bits = [];
+      B.raid.fuses.forEach(function (fu, i) { if (r.f[i]) bits.push(r.f[i] + " " + fu.name.toLowerCase()); });
+      total += sec;
+      lines.push("• " + st.name + ": " + sec + " security" + (bits.length ? " (" + bits.join(", ") + " fuses)" : ""));
+    });
+    if (state.bunker) lines.push("Bunker next to the plot (+" + B.raid.bunker + " each)");
+    lines.push(total + " points. Epic only: " + c[1] + " Decoders (" + dur(c[1] * B.raid.decoderSeconds) + "). Legendary only: " + c[2] + " (" + dur(c[2] * B.raid.decoderSeconds) + ").");
+    if (raid) {
+      var p = plan();
+      if (p.any && !p.shortPts) lines.push("With what we have: " + [2, 1, 0].filter(function (i) { return p.use[i]; }).map(function (i) { return p.use[i] + " " + B.raid.decoders[i].name; }).join(", ") + " (" + dur((p.use[0] + p.use[1] + p.use[2]) * B.raid.decoderSeconds) + ")");
+      if (p.any && p.shortPts) lines.push("We're " + p.shortPts + " points short: need " + p.short[1] + " more Epic or " + p.short[2] + " more Legendary");
+    }
+    lines.push(shareUrl());
+    return lines.join("\n");
+  }
+
+  /* ---------- Grow room ---------- */
+  function renderGrow() {
+    var G = B.grow, g = state.grow;
+    $("gTables").textContent = g.tables; $("gBushes").textContent = g.bushes;
+    [].forEach.call(app.querySelectorAll('#grow [data-g="tables"]'), function (b) { b.disabled = Number(b.getAttribute("data-d")) < 0 ? g.tables <= 1 : g.tables >= G.maxTables; });
+    [].forEach.call(app.querySelectorAll('#grow [data-g="bushes"]'), function (b) { b.disabled = Number(b.getAttribute("data-d")) < 0 ? g.bushes <= 1 : g.bushes >= G.bushesPerTable; });
+    [].forEach.call(app.querySelectorAll("#gRarity button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-rar") === g.rarity)); });
+    [].forEach.call(app.querySelectorAll("#gLvl button"), function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-lvl")) === g.lvl)); });
+    [].forEach.call(app.querySelectorAll("#gUps input"), function (c) { c.checked = !!g.up[Number(c.getAttribute("data-up"))]; });
+
+    var speed = 0, tier = 1;
+    G.upgrades.forEach(function (u, i) { if (g.up[i]) { speed += u.speed; var s = SHIP[u.ship]; if (s && s.settlement > tier) tier = s.settlement; } });
+    var tSlow = G.cycleMinutes / (1 + speed), tFast = G.cycleMinutes * (1 - speed);
+    var bushes = g.tables * g.bushes, price = Math.round(G.bagPrice[g.rarity] * FENCE[g.lvl - 1]);
+    var per = bushes * G.bagsAverage * price, lo = bushes * G.bagsPerBush[0] * price, hi = bushes * G.bagsPerBush[1] * price;
+    var hourLo = per / (tSlow / 60), hourHi = per / (tFast / 60);
+    var room = SHIP[G.room] || {}, table = SHIP[G.table] || {};
+    var cost = [["Grow Room", (room.unlock || 0) + (room.buy || 0)], [g.tables + (g.tables === 1 ? " Grow Table" : " Grow Tables"), (table.unlock || 0) + g.tables * (table.buy || 0)]];
+    G.upgrades.forEach(function (u, i) { if (!g.up[i]) return; var s = SHIP[u.ship] || {}; cost.push([u.name + (g.tables > 1 ? " ×" + g.tables : ""), (s.unlock || 0) + g.tables * (s.buy || 0)]); });
+    var setup = cost.reduce(function (t, c) { return t + c[1]; }, 0);
+    var harvests = per > 0 ? Math.ceil(setup / per) : 0;
+    var same = Math.abs(tSlow - tFast) < 0.5;
+    var timeTxt = same ? mins(tSlow) : Math.round(tFast) + " to " + mins(tSlow);
+    var hourTxt = same ? money(hourLo) : money(hourLo) + " to " + money(hourHi);
+    var payTxt = same ? Math.round(harvests * tSlow / 60 * 10) / 10 + " hours" : Math.round(harvests * tFast / 60 * 10) / 10 + " to " + Math.round(harvests * tSlow / 60 * 10) / 10 + " hours";
+
+    $("growOut").innerHTML =
+      '<span class="label">Each harvest</span><div class="big num">' + money(per) + "</div>" +
+      '<p class="out-sub">' + fmt.format(bushes * G.bagsAverage) + " bags at " + money(price) + ' each. A bad harvest is <b style="color:var(--receipt)">' + money(lo) + '</b>, a great one <b style="color:var(--receipt)">' + money(hi) + "</b>.</p>" +
+      '<div class="facts"><div class="fact"><span class="label">A harvest takes</span><span class="v">' + timeTxt + '</span></div><div class="fact"><span class="label">Per hour</span><span class="v">' + hourTxt + "</span></div></div>" +
+      '<p class="out-msg">Setting it up costs <b>' + money(setup) + "</b> this wipe and pays for itself after <b>" + harvests + (harvests === 1 ? " harvest" : " harvests") + "</b>, about " + payTxt + " of growing." + (tier > 1 ? " Needs a level " + tier + " settlement." : "") + "</p>" +
+      '<details class="more"><summary>What the setup costs</summary><ul class="costs">' + cost.map(function (c) { return "<li><span>" + esc(c[0]) + "</span><span>" + money(c[1]) + "</span></li>"; }).join("") +
+        '<li class="tot"><span>Total, unlocks included</span><span>' + money(setup) + "</span></li></ul></details>" +
+      (same ? "" : '<p class="note">Sources disagree on how the upgrades add up (taking ' + Math.round(speed * 100) + "% off the hour, or growing " + Math.round(speed * 100) + "% faster), so the time shows both.</p>") +
+      '<p class="note">Bags sell as <a href="../items/?q=' + encodeURIComponent("Harvest Package") + '">Harvest Package</a> cargo. Higher Notoriety pays more, up to 50% at level 5.</p>';
+  }
+})();
+</script>
+</body>
+</html>
