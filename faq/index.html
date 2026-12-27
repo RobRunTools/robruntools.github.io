@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FAQ – ROB RUN Tools</title>
-<meta name="description" content="Straight answers to common ROB RUN questions: wipes, keeping your cash, what you lose when you die, Notoriety, where to sell, unlocks, cops and recent patches.">
+<meta name="description" content="Straight answers to common ROB RUN questions: wipes, keeping your cash, what you lose when you die, Notoriety, where to sell, unlocks, base raids, cops and recent patches.">
 <meta property="og:title" content="ROB RUN FAQ">
 <meta property="og:description" content="Wipes, keeping your cash, what you lose when you die, Notoriety, where to sell, unlocks, cops and recent patches.">
 <meta name="theme-color" content="#12212c">
@@ -83,7 +83,7 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
 <main class="page">
   <header class="page-head">
     <h1>FAQ</h1>
-    <p class="sub">Straight answers to what people keep asking. Last checked <strong>December 22, 2026</strong> against Kefir's own posts (the newest is from Dec 18) and the guides at the bottom. It's Early Access and things change fast, so if the game says something different, trust the game.</p>
+    <p class="sub">Straight answers to what people keep asking. Last checked <strong>December 26, 2026</strong> against Kefir's own posts (the newest is a Dec 25 hotfix) and the guides at the bottom. It's Early Access and things change fast, so if the game says something different, trust the game.</p>
   </header>
 
   <nav class="jump" aria-label="Topics">
@@ -118,7 +118,7 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
           <p>Every server (the game calls them states) gets raided 7 days after it opened. Kefir calls it the Federal Raid. There's no single wipe day for everyone. To see where yours is, look at <strong>Server lifetime</strong> in the main menu, bottom right above RUN. It counts up from when the server opened, so 5D 2H means you have about 1 day 22 hours left. The LIFETIME column in State Selection shows the same number and turns red in the last day.</p>
           <p>When the raid hits, you get sent to prison and that server closes. You escape from your cell, pick a new state and start the next 7 days there. One fresh server opens every day in each region, EU at 5 PM UTC and East US at 8 PM New York time (7 PM Central), and extra ones open whenever the others fill up. Kefir says 7 days is the length for now and could change.</p>
           <p><strong>You lose</strong> all your cash, including what's in the bank, plus items, vehicles, houses, land, your unlocks, clan spending and bribes. All of it gets turned into jail time, and more jail time raises your Authority, which unlocks shipments and tattoos. Since December 4, one server can add at most 40 years to your jail time, and you can't earn more than 40 years in a day either. Players work it out to about a year per $500,000, so roughly $20M maxes out a server. The <a href="../#sentence">sentence estimate</a> on the home page does the math.</p>
-          <p><strong>Don't surrender during a raid block.</strong> Since December 18, if you hand yourself in while your base still has an active raid block, its contents can drop as loot for whoever's there, and that value doesn't count toward your sentence. Wait for the block to end. While the block is on, you also can't drop or destroy epic or better items, cash, casino chips or safe keys.</p>
+          <p><strong>Don't surrender during a raid block.</strong> Since December 18, if you hand yourself in while your base still has an active raid block, its contents can drop as loot for whoever's there, and that value doesn't count toward your sentence. Wait for the block to end. <a href="#raid">How raid blocks work</a>.</p>
           <p><strong>You keep</strong> cosmetics, B-Coins, your look and name, tutorial progress, settings and your total jail time.</p>
           <p>Bottom line: spend before the wipe. Money in the bank on wipe day is gone. Put your Server lifetime into the <a href="../#clock">wipe clock</a> on the home page and it counts down to your raid and warns you on the last day.</p>
         </div>
@@ -215,10 +215,26 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
           <p>Use the Black Market, through Lenny or your base laptop. City stores charge about three times as much. A lot of Black Market stock has to be unlocked in the Shipments tree first. Since November 23 your laptop works during a raid too. Since December 18 you can pay with cash, your bank balance, or a mix of both, once you have a bank account.</p>
         </div>
       </details>
-      <details class="q acc" id="evict">
-        <summary>Can someone take my base?<span class="tag accent new">New</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <details class="q acc" id="raid">
+        <summary>How do base raids work, and what's a raid block?<span class="tag accent new">New</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
         <div class="a">
-          <p>Yes, with an Eviction Right. Kefir pulled it from barter on November 17 and brought it back on December 18, but it costs a lot more now: 50 epic Decoders plus 5 legendary Decoders at the Suspicious Door in Lenny's Motel. The eviction itself takes about 45 seconds instead of 15, going by the game files.</p>
+          <p>Anyone can raid your base, and that includes while you're offline. There's no offline protection, and Kefir's advice is to build up your defenses.</p>
+          <p><strong>Getting in:</strong> every building on your plot has a security rating, and each fuse you slot in raises it: uncommon by 1, epic by 3, legendary by 5, and the rare red fuse by 20. Raiders wear that rating down with Decoders. An uncommon Decoder takes off 1, an epic one 3 and a legendary one 5. Each takes 12 seconds to put in and gets used up. Alarms don't add any security, but they warn people: an uncommon alarm alerts everyone nearby, an epic one alerts you, and a legendary one alerts you and your clan. Fuses, alarms and Barbed Wire are all in the Construction branch of the <a href="../upgrades/">unlock tree</a>.</p>
+          <p><strong>The raid block:</strong> once raiders hack through your base's security, the base is under a raid block until it runs out. Kefir hasn't said how long that takes. While it's on:</p>
+          <ul>
+            <li>You can't move your base to another plot.</li>
+            <li>You can't drop or destroy epic or better items, cash, casino chips or safe keys (since December 18).</li>
+            <li>If you surrender to the feds, the game warns you first. Go ahead anyway and your base contents can drop as loot for the raiders, and that value doesn't count toward your sentence. Wait it out instead.</li>
+            <li>Your laptop and the Black Market still work (since November 23).</li>
+          </ul>
+          <p>If raiders get through every building on the plot, they can use an Eviction Right and take it from you. See the next question.</p>
+          <p class="note">Kefir hasn't published the Decoder and fuse numbers. These are what players have measured, and Timesaver and KeenGamer agree on them.</p>
+        </div>
+      </details>
+      <details class="q acc" id="evict">
+        <summary>Can someone take my base?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="a">
+          <p>Yes, with an Eviction Right. Raiders first have to hack every security system on your plot, then they use the Eviction Right on your Plot Plan. Kefir pulled it from barter on November 17 and brought it back on December 18, but it costs a lot more now: 50 epic Decoders plus 5 legendary Decoders at the Suspicious Door in Lenny's Motel. The eviction itself takes about 45 seconds instead of 15, going by the game files.</p>
           <p>Fence modules slow raiders down. Since December 18 you can put Barbed Wire ($60,000 to unlock, $40,000 to buy) or Electrified Barbed Wire ($180,000 and $80,000, needs a level 2 settlement) in a fence's security slot. It hurts anyone climbing over and slows them to a crawl.</p>
         </div>
       </details>
@@ -268,7 +284,7 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
           <p>To switch, you still have to go back to prison: use Surrender to Feds (Settings, Other tab), then escape from your cell and pick the new state. You lose everything you built on the old one. Kefir says an easier way to pick a server is coming.</p>
           <p><strong>Seasoned servers</strong> (since December 1) are separate states for veterans. To get in you need at least 500 years of jail time or at least $17.99 spent in the game in total, plus TPM 2.0 and Secure Boot turned on in Windows. Players there never meet players on regular servers. Kefir says the requirements may change.</p>
           <p>City matchmaking now also tries to put you with players whose servers are about the same age as yours, so a fresh server is less likely to run into a 6-day-old one.</p>
-          <p>If you change regions, your progress and Battle Pass points now come with you (since November 17). There are only EU and East US servers for now. Kefir says no new regions are coming in the next month, and Asia or Oceania won't happen before the end of 2026.</p>
+          <p>If you change regions, your progress and Battle Pass points now come with you (since November 17). There are only EU and East US servers for now. Kefir hasn't announced any new regions. In November it said Asia or Oceania wouldn't come before the end of 2026, and it hasn't given a date since.</p>
         </div>
       </details>
       <details class="q acc" id="crew">
@@ -287,6 +303,12 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
         <summary>Why can't I type in general chat or talk on voice?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
         <div class="a">
           <p>Only players renting a settlement plot can post in general chat. Since November 17, voice chat in prison and at Lenny's Motel only works if you own a land plot or have jail time on your record. Since December 4 your mic is cut while you're hiding in a wardrobe or dumpster.</p>
+        </div>
+      </details>
+      <details class="q acc" id="pass">
+        <summary>When does the Battle Pass season end?<span class="tag accent new">New</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="a">
+          <p>Season 2 started on December 4, and fan sites put its end at about January 4, 2027. Kefir hasn't announced Season 3 yet. Your pass points come with you if you change regions (since November 17).</p>
         </div>
       </details>
       <details class="q acc" id="name">
@@ -315,9 +337,10 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
     <h2 class="topic-title" id="h-log">What changed since launch</h2>
     <div class="panel faq">
       <details class="q acc" id="changes" open>
-        <summary>Patch notes, newest first<span class="tag accent new">Updated Dec 22</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <summary>Patch notes, newest first<span class="tag accent new">Updated Dec 26</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
         <div class="a">
           <ul class="log">
+            <li><span class="d">Dec 25</span><span>Hotfix, posted on X. Bug fixes and stability work, with a short restart (logins were closed from about 7:30 to 7:45 AM UTC). Kefir didn't list the changes.</span></li>
             <li><span class="d">Dec 18</span><span>Christmas update. Gift boxes, matryoshkas and cases turn up as loot, there's New Year's Gift cargo, and the Valuable Cargo event can now be an exotic one worth $400,000. Barbed Wire and Electrified Barbed Wire added for fences. The Eviction Right is back in barter at 50 epic and 5 legendary Decoders, and an eviction now takes 45 seconds instead of 15. Surrendering during a raid block can drop your base contents as loot that doesn't count toward your sentence, and while a block is on you can't drop or destroy epic or better items, cash, chips or keys. Sprinting with medicine in hand is a little slower, and so is crouching with medicine or armor plates. Police cars seat 2 instead of 4. Pay with cash, bank or both. The fence pays $200,000 for a Grenade Launcher Shell, up from $104,000. Also: ROB RUN is a Steam Awards finalist in "Defies Description" (voting closes January 2).</span></li>
             <li><span class="d">Dec 11</span><span>Hotfix. City matchmaking avoids pairing servers with very different wipe ages, and Mixed mode is back to 4 cops.</span></li>
             <li><span class="d">Dec 10</span><span>Temporary Solo mode: solo players only, no solo bonuses, 3 cops. In Mixed mode solo players start at Notoriety 5. Cop gear refills take longer, cops carry fewer flashbangs, and the Most Wanted threshold went up.</span></li>
@@ -334,7 +357,7 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
             <li><span class="d">Nov 5</span><span>Max 4 cops per city, pistol-only start cut to 30 minutes, cop pay raised (now 75% cash). Plots, houses and cars cost more. Settlement owners get more tax. Opening cargo at your workbench now pays more than selling it. Gold safes are rarer but worth more.</span></li>
             <li><span class="d">Nov 4</span><span>Launch. Longer cop respawns, tier 1 settlements and land cost documents instead of cash, much bigger base business profits and Laundering Desk capacity, more cash in dumpsters, and the Buletti can't carry shipments anymore.</span></li>
           </ul>
-          <p class="src">From Kefir's Steam news and Discord posts, as logged by the <a href="https://robrunwiki.com/en/updates/">ROB RUN Wiki</a>.</p>
+          <p class="src">From Kefir's Steam news, Discord and X posts, as logged by the <a href="https://robrunwiki.com/en/updates/">ROB RUN Wiki</a> and <a href="https://robrunbuilder.com/patch-notes/">ROB RUN Builder</a>.</p>
         </div>
       </details>
     </div>
@@ -351,6 +374,8 @@ mark { background: var(--sodium-soft); color: var(--sodium); border-radius: 3px;
       <li><a href="https://timesaver.gg/blog/rob-run-collections">Timesaver: collection table list</a> and <a href="https://robrunstatus.com/collection-table">ROB RUN Status: collection recipes</a> (crate payouts, unlock costs, refresh cooldown)</li>
       <li><a href="https://allthings.how/rob-run-jail-time/">All Things How: jail time and the 40-year cap</a> and <a href="https://cfnboost.com/tools/rob-run-jail-time-calculator">CFNBoost: jail time calculator</a> (about a year per $500,000, 40% for property)</li>
       <li><a href="https://robrunstatus.com/patch-notes/update-2026-12-18">ROB RUN Status: Dec 18 update</a> and <a href="https://robrunstatus.com/patch-notes/update-2026-12-18-game-files">its game file notes</a> (eviction time, the raid block item lock, movement speeds, cargo values)</li>
+      <li><a href="https://robrunbuilder.com/patch-notes/">ROB RUN Builder: patch notes</a> (Kefir's Dec 25 X hotfix) and <a href="https://robrunstatus.com/maintenance">ROB RUN Status: maintenance log</a> (the Dec 25 restart window)</li>
+      <li><a href="https://timesaver.gg/blog/rob-run-base-raid-guide">Timesaver: base raid guide</a>, <a href="https://www.keengamer.com/articles/guides/rob-run-how-to-get-decoders-and-raid-bases/">KeenGamer: Decoders and raiding</a> and <a href="https://games.gg/rob-run/guides/rob-run-raid-block-surrender-rules/">GAMES.GG: raid block rules</a> (Decoder and fuse values, alarms, raid block, eviction steps, Season 2 dates)</li>
       <li><a href="https://robrunwiki.com/en/updates/">ROB RUN Wiki: update log</a> (Kefir's Discord patch notes) and <a href="https://robrunwiki.com/en/data/">open data</a> (fence prices, game version 0.7.0)</li>
       <li><a href="https://robrungame.com/planner/">robrungame.com: Shipment Planner</a> (unlock costs) and <a href="https://robrungame.com/intel/rob-run-patch-notes-november-17-2026/">its Nov 17 game data comparison</a> (jail time caps, Smoke Grenade, server size)</li>
       <li><a href="https://timesaver.gg/tools/rob-run/wipe-timer">Timesaver: wipe timer</a> and <a href="https://allthings.how/?p=358695">All Things How: changing servers</a> (Server lifetime, State Selection, state IDs)</li>
