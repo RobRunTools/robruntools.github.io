@@ -1,9 +1,9 @@
 {
- "checked": "2026-12-26",
+ "checked": "2026-12-29",
  "latest": {
-  "date": "2026-12-25",
-  "title": "Christmas Day hotfix",
-  "summary": "Bug fixes and stability after a short server restart. The Dec 18 Christmas update is still the latest content patch.",
+  "date": "2026-12-29",
+  "title": "Small update",
+  "summary": "Player mail, three seasonal contracts and much bigger cop payouts for stopping heists, with no change to fence prices, unlocks or collection sets.",
   "link": "faq/#changes"
  }
 }
